@@ -1,0 +1,10 @@
+# 図解ガイド（explainer-html）の読み上げに使う VOICEVOX Engine を、手元で起動する。
+# 起動: docker compose -p explainer-voicevox -f <このファイル> up -d
+# 停止: docker compose -p explainer-voicevox -f <このファイル> down
+#
+# 50021 は 127.0.0.1 にだけ公開する。maneki の guide:up も同じポートを使うので、同時には起動できない。
+services:
+  voicevox:
+    image: voicevox/voicevox_engine:cpu-latest
+    ports:
+      - "127.0.0.1:50021:50021"

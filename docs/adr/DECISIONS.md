@@ -18,3 +18,4 @@ dotfiles リポジトリ全体の意思決定のうち、**設定領域をまた
 | [ADR-20261119-0010](ADR-20261119-0010-external-skills-via-gh-skill.md) | GitHub で配布されている外部スキルは gh skill で共通スキルに取り込み、gh skill の更新機能で版を上げる | 採用 | 2026-11-19 | 全 CLI に既存のリンクで届く/出典と更新を gh skill に任せる/差分を読んでから取り込める | Agent/Skills |
 | [ADR-20261121-0011](ADR-20261121-0011-zsh-prompt-stay-sync.md) | プロンプトは starship の同期描画のまま使い、Enter ごとの待ちを減らす変更は入れない | 採用 | 2026-11-21 | 普段の待ちは 30ms 前後/縮める手段は表示を失うか未成熟か保守が細い | Shell/Performance |
 | [ADR-20261121-0012](ADR-20261121-0012-agent-rules-dev-split.md) | 開発向けの規則を共通の規則から別ファイルに分け、既定ではすべての CLI に読ませる | 採用 | 2026-11-21 | 除外はファイル単位/profile を通らない起動から規則を消さない/各 CLI の規則は変わらない | Agent/Context |
+| [ADR-20261129-0013](ADR-20261129-0013-explainer-parts-served-by-homebase.md) | 図解ページの共通部品は homebase の常駐が配り、ページは版付きの URL で読む | 採用 | 2026-11-29 | 直しが過去のページすべてに届く/直接開いても homebase の枠の中でも同じ URL で読める/常駐を増やさない | Agent/Skills |

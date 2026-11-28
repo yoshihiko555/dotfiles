@@ -12,7 +12,7 @@
 | `abbreviations.zsh` | 略語（zsh-abbr）の宣言。zshrc ではなく sheldon が zsh-abbr の後に遅延で読む（gs, gd, dc 等） |
 | `functions.zsh` | 早見表（`cheat`）、[Yazi の終了場所へ移動](../../config/yazi/README.md)（`y`）、Homebrew の一括更新（`brewup`）、その他の汎用関数（lazygit, mdopen, mde, mkcd, port, fh, fb, fkill, fe） |
 | `tmux.zsh` | tmux 操作 (tss, tk, tp) |
-| `docker.zsh` | Docker 操作 (dex, dcf) |
+| `docker.zsh` | Docker 操作 (dex, dcf)、図解ガイドの読み上げ用 VOICEVOX の起動と停止 (voicevox) |
 | `wt.zsh` | git worktree 操作 (wt) |
 | `repo.zsh` | `repo` で ghq のリポジトリと `.worktrees/` 直下のディレクトリから移動先を fzf で選ぶ |
 | `trust.zsh` | Codex trust 管理 (trust) |

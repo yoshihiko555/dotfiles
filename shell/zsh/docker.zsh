@@ -94,3 +94,48 @@ dcf() {
     docker compose -f "$selected" "${args[@]}"
   )
 }
+
+# 図解ガイド（explainer-html）の読み上げに使う VOICEVOX Engine を起動・停止する
+#   voicevox         → 起動する（既に応答していれば何もしない）
+#   voicevox down    → 止める
+#   voicevox status  → 応答しているかを見る
+voicevox() {
+  local compose_file="$DOTFILES/shared/skills/common/explainer-html/assets/compose.voicevox.yaml"
+  local url="http://127.0.0.1:50021/version"
+  local i
+
+  case "${1:-up}" in
+    up)
+      if curl -sf -m 2 -o /dev/null "$url"; then
+        echo "VOICEVOX は既に動いています (127.0.0.1:50021)"
+        return 0
+      fi
+      docker compose -p explainer-voicevox -f "$compose_file" up -d || return 1
+      for i in {1..30}; do
+        if curl -sf -m 2 -o /dev/null "$url"; then
+          echo "VOICEVOX を起動しました (127.0.0.1:50021)。止めるときは voicevox down"
+          return 0
+        fi
+        sleep 1
+      done
+      echo "VOICEVOX が 30 秒たっても応答しません。docker compose -p explainer-voicevox logs で確認してください"
+      return 1
+      ;;
+    down)
+      docker compose -p explainer-voicevox -f "$compose_file" down
+      ;;
+    status)
+      if curl -sf -m 2 -o /dev/null "$url"; then
+        echo "動いています (127.0.0.1:50021)"
+        docker ps --filter publish=50021 --format '  {{.Names}}  {{.Status}}'
+      else
+        echo "止まっています"
+        return 1
+      fi
+      ;;
+    *)
+      echo "使い方: voicevox [up|down|status]"
+      return 1
+      ;;
+  esac
+}

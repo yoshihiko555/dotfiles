@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>キャッシュ — 動く図解ガイド</title>
+  <link rel="stylesheet" href="http://127.0.0.1:47380/shared/explainer/v1/guide.css" />
+</head>
+<body>
+  <!-- 画面の骨組み・読み上げ・操作は共通部品（homebase が配る guide.css・guide.js）にある。このページは図とデータと体験だけを持つ -->
+  <p id="guideFallback" hidden style="margin: 24px; font: 16px/1.7 sans-serif">
+    共通部品を読み込めませんでした。homebase が動いているかを、ターミナルの <code>homebase status</code> で確かめてください。
+  </p>
+
+  <svg id="sceneSvg" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" style="display: none">
+    <!-- ==================== 0-1: なぜ写しを手前に置くのか ==================== -->
+    <g id="sc-0-1" class="scene-layer hidden">
+      <g id="f01-browser">
+        <rect x="60" y="210" width="170" height="110" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+        <text x="145" y="258" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="700">ブラウザ</text>
+        <text x="145" y="286" text-anchor="middle" fill="#94a3b8" font-size="13">ページを見たい</text>
+      </g>
+      <g id="f01-origin">
+        <rect x="730" y="210" width="170" height="110" rx="12" fill="#1e293b" stroke="#c084fc" stroke-width="2" />
+        <text x="815" y="258" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="700">元のサーバー</text>
+        <text x="815" y="286" text-anchor="middle" fill="#94a3b8" font-size="13">遠くにある</text>
+      </g>
+
+      <g class="phase-before">
+        <path id="f01-slow" d="M 230 265 L 722 265" fill="none" stroke="#fb7185" stroke-width="3" class="dash-flow" marker-end="url(#arr-rose)" />
+        <circle r="8" fill="#fb7185" filter="url(#glow)">
+          <animateMotion dur="3.2s" repeatCount="indefinite" path="M 230 265 L 722 265" />
+        </circle>
+        <rect x="390" y="196" width="180" height="40" rx="20" fill="#0f172a" stroke="#fb7185" stroke-width="1.6" class="pulse-warn" />
+        <text x="480" y="222" text-anchor="middle" fill="#fda4af" font-size="15" font-weight="700">毎回 800 ミリ秒</text>
+        <text x="480" y="330" text-anchor="middle" fill="#94a3b8" font-size="14">同じ中身なのに、見るたびに遠くまで取りに行く</text>
+      </g>
+
+      <g class="phase-after pop-in">
+        <g id="f01-cache">
+          <rect x="395" y="210" width="170" height="110" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="2" />
+          <text x="480" y="258" text-anchor="middle" fill="#ecfdf5" font-size="18" font-weight="700">キャッシュ</text>
+          <text x="480" y="286" text-anchor="middle" fill="#a7f3d0" font-size="13">中身の写しを持つ</text>
+        </g>
+        <path id="f01-fast" d="M 230 265 L 387 265" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#arr-emerald)" />
+        <circle r="8" fill="#34d399" filter="url(#glow)">
+          <animateMotion dur="0.9s" repeatCount="indefinite" path="M 230 265 L 387 265" />
+        </circle>
+        <text x="308" y="246" text-anchor="middle" fill="#a7f3d0" font-size="15" font-weight="700">20 ミリ秒</text>
+        <path id="f01-first" d="M 565 265 L 722 265" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arr-purple)" />
+        <text x="644" y="246" text-anchor="middle" fill="#94a3b8" font-size="13">最初の 1 回だけ</text>
+      </g>
+    </g>
+
+    <!-- ==================== 1-1: 写しが古くなる問題と、期限 ==================== -->
+    <g id="sc-1-1" class="scene-layer hidden">
+      <g id="f11-browser">
+        <rect x="60" y="210" width="170" height="110" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+        <text x="145" y="258" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="700">ブラウザ</text>
+      </g>
+      <g id="f11-origin">
+        <rect x="730" y="210" width="170" height="110" rx="12" fill="#1e293b" stroke="#c084fc" stroke-width="2" />
+        <text x="815" y="252" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="700">元のサーバー</text>
+        <text x="815" y="288" text-anchor="middle" fill="#e9d5ff" font-size="20" font-weight="800" font-family="monospace">中身 v2</text>
+      </g>
+      <rect x="395" y="210" width="170" height="110" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="2" />
+      <text x="480" y="252" text-anchor="middle" fill="#ecfdf5" font-size="18" font-weight="700">キャッシュ</text>
+
+      <g class="phase-before">
+        <text id="f11-stale" x="480" y="288" text-anchor="middle" fill="#fda4af" font-size="20" font-weight="800" font-family="monospace" class="pulse-warn">写し v1</text>
+        <path d="M 387 265 L 238 265" fill="none" stroke="#fb7185" stroke-width="3" marker-end="url(#arr-rose)" />
+        <text x="312" y="246" text-anchor="middle" fill="#fda4af" font-size="14" font-weight="700">古い v1 が届く</text>
+        <text x="480" y="372" text-anchor="middle" fill="#94a3b8" font-size="14">元のサーバーは v2 になったのに、キャッシュは気付かない</text>
+      </g>
+
+      <g class="phase-after pop-in">
+        <text id="f11-copy" x="480" y="288" text-anchor="middle" fill="#a7f3d0" font-size="20" font-weight="800" font-family="monospace">写し v1</text>
+        <g id="f11-ttl">
+          <rect x="405" y="150" width="150" height="38" rx="19" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8" />
+          <text id="f11-ttl-text" x="480" y="175" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="700" font-family="monospace">期限 残り 60 秒</text>
+        </g>
+        <g id="f11-refetch" class="hidden">
+          <path d="M 565 265 L 722 265" fill="none" stroke="#fbbf24" stroke-width="3" class="dash-flow" marker-end="url(#arr-amber)" />
+          <text x="644" y="246" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="700">取り直す</text>
+        </g>
+        <text x="480" y="372" text-anchor="middle" fill="#94a3b8" font-size="14">期限が切れたら、次に聞かれたときに元のサーバーへ取り直す</text>
+      </g>
+    </g>
+  </svg>
+
+  <script>
+    const GUIDE = {
+      badge: "EXPLAINER",
+      heading: "キャッシュ — なぜ速くなり、なぜ古くなるのか",
+      refsTitle: "📄 ヘッダーのどこが効くか",
+    };
+
+    const CHAPTERS = [
+      { id: 0, tab: "0. 導入", full: "導入: なぜ写しを手前に置くのか" },
+      { id: 1, tab: "1. 期限", full: "1. 写しが古くなる問題と、期限" },
+    ];
+
+    const SCENES = [
+      {
+        chapterId: 0,
+        subIndex: "0-1",
+        short: "0-1 なぜ置く",
+        svgId: "sc-0-1",
+        title: "なぜキャッシュを置くのか：同じ中身を、毎回遠くまで取りに行かない",
+        problem: "ページを見るたびに、ブラウザは遠くにある元のサーバーまで中身を取りに行きます。中身が同じでも、毎回 800 ミリ秒かかります。",
+        solution: "ブラウザと元のサーバーのあいだに、中身の写しを持つ場所（キャッシュ）を置きます。2 回目からは、近くの写しが 20 ミリ秒で返ります。",
+        term: "キャッシュは、一度取ってきた中身の写しを手前に置いておき、同じ要求にはその写しで答える仕組みです。",
+        note: "元のサーバーまで行くのは、写しが無い最初の 1 回だけです。",
+        narrationBefore: "ちょっと想像してみてください。ページを開くたびに、ブラウザは遠くのサーバーまで中身を取りに行きます。中身は前とまったく同じなのに、毎回はっぴゃくミリ秒、待たされます。",
+        narrationAfter: "そこで、あいだにキャッシュを置きます。一度取ってきた中身の写しを、手前に置いておくんです。2回目からは、近くの写しがすぐに返ります。遠くまで行くのは、最初の1回だけです。",
+        refs: [],
+        commands: [
+          {
+            code: "curl -s -o /dev/null -w '%{time_total}\\n' <URL>",
+            desc: "（例）応答にかかった秒数を出す。1 回目と 2 回目で比べると、写しが効いているかが分かる。",
+            focus: ["f01-fast"],
+          },
+        ],
+        questions: [
+          { q: "2 回目が速いのは、何が省かれたからか", intent: "写しがどこにあり、どの区間を通らなくなったかを、図の矢印で説明できるかを確かめます。" },
+        ],
+      },
+      {
+        chapterId: 1,
+        subIndex: "1-1",
+        short: "1-1 古くなる",
+        svgId: "sc-1-1",
+        action: "expire",
+        title: "写しは古くなる：期限を付けて、切れたら取り直す",
+        problem: "元のサーバーの中身が v2 に変わっても、キャッシュは気付きません。古い v1 の写しを返し続けます。",
+        solution: "写しに期限を付けます。期限が切れたら、次に聞かれたときに元のサーバーへ取り直します。",
+        term: "期限は、応答のヘッダー Cache-Control の max-age（秒）で元のサーバーが決めます。",
+        note: "期限を長くすると速くなりますが、古い中身が届く時間も長くなります。右上のボタンで、期限が切れたあとの動きを見られます。",
+        narrationBefore: "ここで1つ厄介な問題が起きます。元のサーバーの中身が、バージョンツーに変わりました。でも、キャッシュはそれに気付きません。古い写しを、そのまま返し続けてしまいます。",
+        narrationAfter: "じゃあ、どう解決するんでしょう。写しに、期限を付けます。期限が切れたら、次に聞かれたときに、元のサーバーへ取り直すんです。期限は、元のサーバーが、応答のヘッダーで決めます。",
+        refs: [
+          {
+            code: "Cache-Control: max-age=60",
+            desc: "この応答の写しを 60 秒のあいだ使ってよい、という元のサーバーからの指示。",
+            focus: ["f11-ttl"],
+          },
+        ],
+        commands: [
+          {
+            code: "curl -sI <URL> | grep -i cache-control",
+            desc: "（例）応答のヘッダーだけを取り、期限の指定を見る。",
+            focus: ["f11-ttl"],
+          },
+        ],
+        questions: [
+          { q: "期限を 1 日にすると、何が良くなり、何が困るか", intent: "速さと新しさが引き換えになることを、自分の言葉で言えるかを確かめます。" },
+        ],
+      },
+    ];
+
+    // ---- 体験（1-1: 期限が切れたあとの動き）----
+    const demoState = { expired: false };
+
+    function updateExpireView() {
+      const copy = document.getElementById("f11-copy");
+      const ttl = document.getElementById("f11-ttl-text");
+      const refetch = document.getElementById("f11-refetch");
+      copy.textContent = "写し v1";
+      ttl.textContent = demoState.expired ? "期限切れ" : "期限 残り 60 秒";
+      refetch.classList.toggle("hidden", !demoState.expired);
+      if (!demoState.expired) return;
+      later(() => {
+        copy.textContent = "写し v2";
+        ttl.textContent = "期限 残り 60 秒";
+        refetch.classList.add("hidden");
+        replayPopIn(copy);
+        showToast("✅ 取り直して、写しが v2 になった");
+      }, 1800);
+    }
+
+    function renderSceneActions(sc) {
+      if (sc.action !== "expire") return;
+      addActionButton(demoState.expired ? "↩ 戻す" : "⏱ 60 秒たった", demoState.expired ? "" : "warn", () => {
+        clearDemoTimers();
+        demoState.expired = !demoState.expired;
+        updateExpireView();
+        renderExtraActions();
+        if (demoState.expired) showToast("⏱ 期限が切れた：次の要求で、元のサーバーへ取り直す");
+      });
+    }
+
+    function onBeforePhase() {
+      demoState.expired = false;
+      updateExpireView();
+    }
+
+    function resetDemos() {
+      demoState.expired = false;
+      updateExpireView();
+    }
+  </script>
+  <script src="http://127.0.0.1:47380/shared/explainer/v1/guide.js" onerror="document.getElementById('guideFallback').hidden = false"></script>
+</body>
+</html>
