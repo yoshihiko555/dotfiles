@@ -8,8 +8,10 @@ import vm from "node:vm";
 
 const PARTS_BASE = "http://127.0.0.1:47380/shared/explainer/v1/";
 const SCENE_TEXT_FIELDS = ["subIndex", "short", "svgId", "title", "problem", "solution", "term", "note", "narrationBefore", "narrationAfter"];
-// 共通部品（guide.js v1）が定義している名前。ページで同じ名前を定義すると、読み込み時のエラーか、黙った上書きになる
-const RESERVED = new Set(
+// 共通部品（guide.js）が定義している名前。ページで同じ名前を定義すると、読み込み時のエラーか、黙った上書きになる。
+// 検査のたびに、配られている guide.js から読み取る。読めないとき（homebase が止まっている、sandbox が通信を止めている）だけ、
+// 下の控えを使う。控えは古いことがあるので、そのときは注意を出す
+const RESERVED_FALLBACK = new Set(
   `addActionButton applySpotlight autoTimer btnAuto btnNext btnPhaseAfter btnPhaseBefore btnPrev btnVoice buildGuideLayout
   buildLinkCards buildNavRibbon cardProblem cardSolution clearDemoTimers clearSpotlight connectVoicevox currentAudio currentIdx
   currentPhase demoTimers elChapterRef elChapterTabs elCmdList elCounter elExtraActions elGuideTitle elNote elProblem elQList
@@ -30,6 +32,25 @@ if (!path) {
 const html = readFileSync(path, "utf8");
 const errors = [];
 const warnings = [];
+
+// 行の先頭にある function / const / let / var の名前（＝スクリプトのいちばん外側で定義した名前）
+function topLevelNames(source) {
+  return new Set([...source.matchAll(/^(?:async\s+)?(?:function\s+|const\s+|let\s+|var\s+)([A-Za-z0-9_$]+)/gm)].map((m) => m[1]));
+}
+
+async function loadReserved() {
+  try {
+    const res = await fetch(`${PARTS_BASE}guide.js`, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const names = topLevelNames(await res.text());
+    if (names.size < 10) throw new Error("名前を読み取れない");
+    return names;
+  } catch (e) {
+    warnings.push(`配られている guide.js を読めなかった（${e.message}）。共通部品と重なる名前は、スキルに控えた一覧で調べた（古いことがある）`);
+    return RESERVED_FALLBACK;
+  }
+}
+const RESERVED = await loadReserved();
 
 // ---- 骨組み ----
 if (!html.includes(`href="${PARTS_BASE}guide.css"`)) errors.push(`guide.css を ${PARTS_BASE} から読んでいない`);

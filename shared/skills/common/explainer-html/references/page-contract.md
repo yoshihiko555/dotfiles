@@ -86,6 +86,6 @@ function resetDemos() { /* シーンを替えたときに、体験の状態を�
 ```
 
 - 使える道具: `addActionButton(文字, class, 処理)`（class は `""`・`"warn"`・`"danger"`・`"active"`）、`showToast(文字)`、`later(処理, ミリ秒)`、`clearDemoTimers()`、`replayPopIn(要素)`、`renderExtraActions()`、`currentIdx`、`currentPhase`
-- 共通部品と同じ名前の関数・変数を、ページで定義しない。`let`・`const` は読み込み時のエラーになり、関数は黙って上書きされる。`scripts/check-page.mjs` が見つける。
+- 共通部品と同じ名前の関数・変数を、ページで定義しない。`let`・`const` は読み込み時のエラーになり、関数は黙って上書きされる。`scripts/check-page.mjs` が、配られている `guide.js` と照らして見つける。
 - 遅れて起きる動きは `setTimeout` ではなく `later` で書く。シーンや Before / After を替えたときに、共通部品が止める。
 - ボタンを押したときに始めたい動きは、`repeatCount="indefinite"` の `animateMotion` を隠しておいて出すのではなく、`begin="indefinite" fill="freeze"` にして `beginElement()` で始める（隠していたものを出すだけだと、途中から動いて見える）。
