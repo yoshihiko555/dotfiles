@@ -8,6 +8,7 @@
 
 | ファイル | 内容 |
 |---|---|
+| `help.zsh` | 自作コマンドの help を端末に色付きで出す関数（`_help_print`）。パイプと `NO_COLOR` では色を付けない |
 | `aliases.zsh` | エイリアス定義 |
 | `abbreviations.zsh` | 略語（zsh-abbr）の宣言。zshrc ではなく sheldon が zsh-abbr の後に遅延で読む（gs, gd, dc 等） |
 | `functions.zsh` | 早見表（`cheat`）、[Yazi の終了場所へ移動](../../config/yazi/README.md)（`y`）、Homebrew の一括更新（`brewup`）、その他の汎用関数（lazygit, mdopen, mde, mkcd, port, fh, fb, fkill, fe） |

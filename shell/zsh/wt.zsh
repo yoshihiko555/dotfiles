@@ -2,8 +2,11 @@
 # Worktree Helper
 # ============================================
 
+# help.zsh を読まずに単独で読み込まれたときは色なしで出す
+(( $+functions[_help_print] )) || _help_print() { command cat }
+
 _wt_help() {
-  cat <<'HELP'
+  _help_print <<'HELP'
 Usage:
   wt new [topic...]
   wt new [topic...] -- [git gtr new options...]

@@ -2,6 +2,9 @@
 # Codex Trust Management
 # ============================================
 
+# help.zsh を読まずに単独で読み込まれたときは色なしで出す
+(( $+functions[_help_print] )) || _help_print() { command cat }
+
 # Codex trust 設定を操作
 trust() {
   local repo_root="$DOTFILES"
@@ -54,7 +57,7 @@ trust() {
       echo "$config"
       ;;
     *)
-      cat <<'HELP'
+      _help_print <<'HELP'
 Usage:
   trust add [path] [trusted|untrusted]
   trust rm [path]

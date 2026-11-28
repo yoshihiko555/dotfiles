@@ -22,9 +22,12 @@ y() {
   }
 }
 
+# help.zsh を読まずに単独で読み込まれたときは色なしで出す
+(( $+functions[_help_print] )) || _help_print() { command cat }
+
 # カスタムコマンド一覧を表示
 cheat() {
-  cat <<'HELP'
+  _help_print <<'HELP'
 ── General ─────────────────────────────────
   ll        ls -lah
   la        ls -A

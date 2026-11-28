@@ -65,8 +65,11 @@ _ccu_report() {
   env "${env_args[@]}" ccusage "$tool" "$@"
 }
 
+# help.zsh を読まずに単独で読み込まれたときは色なしで出す
+(( $+functions[_help_print] )) || _help_print() { command cat }
+
 _ccu_help() {
-  cat <<'HELP'
+  _help_print <<'HELP'
 ccu: Claude Code・Codex の使用量を、個人と仕事のアカウント別に 4 つの表で出す
      引数はすべて `ccusage claude` / `ccusage codex` の後ろにそのまま渡す
 

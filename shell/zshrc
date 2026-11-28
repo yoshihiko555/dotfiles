@@ -153,6 +153,7 @@ fi
 # --------------------------------------------
 # 4. Aliases & Functions
 # --------------------------------------------
+source ~/.zsh/help.zsh
 source ~/.zsh/aliases.zsh
 source ~/.zsh/functions.zsh
 source ~/.zsh/tmux.zsh

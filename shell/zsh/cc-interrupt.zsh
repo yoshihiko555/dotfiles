@@ -5,6 +5,9 @@
 # 対話シェルだけで定義したい場合（推奨）
 [[ -o interactive ]] || return
 
+# help.zsh を読まずに単独で読み込まれたときは色なしで出す
+(( $+functions[_help_print] )) || _help_print() { command cat }
+
 export CC_EVIDENCE_LEGACY_DIR="${HOME}/claude_code_evidence"
 if [[ -z "${CC_EVIDENCE_DIR:-}" || "${CC_EVIDENCE_DIR}" == "${CC_EVIDENCE_LEGACY_DIR}" ]]; then
   export CC_EVIDENCE_DIR="${HOME}/Library/Application Support/claude_code_evidence"
@@ -264,7 +267,7 @@ PY
       ;;
 
     help|*)
-      cat <<'EOF'
+      _help_print <<'EOF'
 Usage:
   cc_interrupt start   # /usageスクショ(開始) + 開始時刻を記録
   cc_interrupt end     # /usageスクショ(復旧) + 復旧時刻 + 中断時間を記録
