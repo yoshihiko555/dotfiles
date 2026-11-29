@@ -179,6 +179,8 @@ hide_rate_limit_model_nudge = true
 
 # ---- TUI ----
 [tui]
+raw_output_mode = false
+fullscreen_transcript = false
 animations = false
 notifications = ["approval-requested"]
 notification_method = "bel"
