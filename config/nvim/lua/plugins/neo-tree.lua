@@ -48,7 +48,7 @@ return {
   end,
   opts = {
     default_component_configs = {
-      -- ウィンドウ幅 35 でもサイズ列を表示する（既定は required_width = 64）
+      -- ウィンドウ幅 40 でもサイズ列を表示する（既定は required_width = 64）
       file_size = {
         enabled = true,
         width = 8,
@@ -56,6 +56,9 @@ return {
       },
     },
     filesystem = {
+      -- 中身がフォルダ 1 つだけの段を 1 行にまとめる（deep は先に下の段を調べるため）
+      group_empty_dirs = true,
+      scan_mode = "deep",
       follow_current_file = { enabled = true },
       use_libuv_file_watcher = true,
       filtered_items = {
@@ -111,7 +114,7 @@ return {
       },
     },
     window = {
-      width = 35,
+      width = 40,
       -- d / A はソースごとに割り当てが違うため各ソース側で定義する
       -- （ここに置くと buffers / git_status の既定を上書きしてしまう）
       mappings = {
