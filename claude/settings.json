@@ -51,7 +51,7 @@
       "SendFeedback"
     ],
     "defaultMode": "auto",
-    "additionalDirectories": ["/tmp/claude-501", "/private/tmp/claude-501"]
+    "additionalDirectories": ["/tmp/claude-501", "/private/tmp/claude-501", "/Users/yoshihiko/explainers"]
   },
   "hooks": {
     "SessionStart": [
@@ -160,7 +160,7 @@
       "allowLocalBinding": true
     },
     "filesystem": {
-      "allowWrite": ["~/.gemini", "~/ghq"]
+      "allowWrite": ["~/.gemini", "~/ghq", "~/explainers"]
     },
     "enableWeakerNetworkIsolation": true,
     "excludedCommands": [
