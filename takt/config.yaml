@@ -90,6 +90,11 @@ rate_limit_fallback:
     - provider: codex
       model: gpt-6.1-sol
 
+# takt merge <PR> の既定ワークフロー。takt の既定 (merge-review-fix-simple) は CI 通過後に squash merge まで行う。
+# merge-prepare は競合解消・レビュー・CI 待ちのあと「人のマージ待ち」とコメントして止まる。
+merge:
+  workflow: merge-prepare
+
 # 使わないビルトインを一覧と実行対象から外す (-w で名前を指定しても動かない)。
 # NOTE: takt を更新したら builtins/ja/workflow-categories.yaml と突き合わせる。
 disabled_builtins:

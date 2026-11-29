@@ -109,8 +109,23 @@ takt はプリセットの探索先が symlink だと拒否し、そのプリセ
 - `auto_fetch: true` — 作業ディレクトリを切る前に remote を fetch
 - `branch_name_strategy: ai` — 日本語タスク名を romaji 直訳せず英語ブランチ名を生成
 
+- `merge.workflow: merge-prepare` — `takt merge <PR>` を、マージせず人のマージ待ちで止める（既定はマージまで行う）
+
 `base_branch` は**意図的に設定していません**。未設定なら `origin/HEAD` → `main` → `master` の順で
 自動判定されますが、明示するとブランチ存在チェックが走り、`master` を使うリポジトリでエラーになります。
 
 その他「既定のまま使う」と判断した項目（`auto_pr`、`observability` など）は
 `takt/config.yaml` の末尾に理由付きで列挙しています。
+
+## PR が競合したとき
+
+自由文で頼むと新しいタスクとして指示書が作られ、通常のワークフローが最初から走る。競合の解消には専用の入口を使う。
+
+| 方法 | 使える条件 | 動き |
+|---|---|---|
+| `takt list` → タスク → 「Merge from root」 | タスクが completed で `.worktrees/` のクローンが残っている | root の HEAD を merge → 競合時だけ AI 1 体が解消 → commit・push。レビューと CI 待ちは無い |
+| `takt merge <PR番号>` | PR があればよい（クローンは作り直す） | origin の base を取り込む → AI で解消したときだけレビュー 1 体 → push → CodeRabbit 対応 → CI 待ち → 人のマージ待ちで停止 |
+
+- 「Merge from root」は origin ではなく root で今チェックアウトしているブランチを取り込む。先に root で `git switch main && git pull` を済ませる。
+- 対話なしでは `takt list --non-interactive --action sync -b <ブランチ名>`。
+- `takt merge` がマージせずに止まるのは `merge.workflow: merge-prepare` を設定しているため。マージまで任せるときは `--workflow merge-review-fix-simple` を付ける。
