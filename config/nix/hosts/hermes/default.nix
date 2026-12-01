@@ -15,6 +15,11 @@
     ./security.nix
   ];
 
+  # MBP と iPhone から既存の SSH に接続するためのプライベートネットワーク。
+  services.tailscale.enable = true;
+  # ts.net の resolver は tailscaled が実ファイルとして更新する。
+  environment.etc."resolver/ts.net".enable = false;
+
   hostSpec = {
     hostName = "hermes";
     username = "agent";
