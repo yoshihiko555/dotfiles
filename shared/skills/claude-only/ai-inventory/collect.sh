@@ -154,15 +154,23 @@ if [ "$FILE_COUNT" -gt 0 ]; then
     '"id":"toolu_[^"]*","name":"Skill","input":{"skill":"[^"]*"' 2>/dev/null \
     | sort -u | sed -E 's/.*"skill":"([^"]*)"$/\1/' >"$SKILLTOOL_RAW"
 
+  # api-request-blob 行は user/assistant 行と同じ内容の写しなので、
+  # toolu id で重複を除けない集計（スラッシュコマンド・subagent）では除外する。
+  BLOB_LINE='^\{"type":"api-request-blob"'
+
   # スラッシュコマンド: 本物の招待タグのみ（"content":"<command-name>... または
   # </command-message>\n に続く <command-name>...）を対象にする。
-  tr '\n' '\0' <"$FILELIST" | xargs -0 "$GREP" -Eoh \
-    '("content":"|</command-message>\\n)<command-name>/[^<]*</command-name>' 2>/dev/null \
+  SLASHCMD_PAT='("content":"|</command-message>\\n)<command-name>/[^<]*</command-name>'
+  tr '\n' '\0' <"$FILELIST" | xargs -0 "$GREP" -Eh "$SLASHCMD_PAT" 2>/dev/null \
+    | "$GREP" -Ev "$BLOB_LINE" | "$GREP" -Eo "$SLASHCMD_PAT" \
     | sed -E 's#.*<command-name>/([^<]*)</command-name>#\1#' >"$SLASHCMD_RAW"
 
   # subagent_type の出現（Task ツールの input）。同じ行の wireToolInputs にも
   # 同じ input が載るため、ファイル:行番号 単位で重複を除く。
-  tr '\n' '\0' <"$FILELIST" | xargs -0 "$GREP" -Hno '"subagent_type":"[^"]*"' 2>/dev/null \
+  tr '\n' '\0' <"$FILELIST" | xargs -0 "$GREP" -Hn '"subagent_type":"' 2>/dev/null \
+    | "$GREP" -Ev "^[^:]*:[0-9]+:${BLOB_LINE#^}" \
+    | "$GREP" -Eo '^[^:]*:[0-9]+:|"subagent_type":"[^"]*"' \
+    | awk '/^"subagent_type"/ { print key "\t" $0; next } { key = $0 }' \
     | sort -u | sed -E 's/.*"subagent_type":"([^"]*)"$/\1/' >"$SUBAGENT_RAW"
 
   # MCP ツール呼び出し名 (mcp__<server>__<tool>)。prompt_snapshot のツール定義を
