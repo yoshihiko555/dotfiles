@@ -105,8 +105,6 @@ trust_level = "trusted"
 # ---- 機能フラグ（手動管理） ----
 [features]
 hooks = true
-# 安定機能だが、グローバルで常に有効にするため明示する
-multi_agent = true
 js_repl = false
 
 # ---- 子プロセスへ渡す環境変数 ----
