@@ -4,10 +4,10 @@
 
 # ---- 基本設定 ----
 # デフォルトで使うモデル
-model = "gpt-6.2-sol"
+model = "gpt-6.2-astra"
 
 # 推論の深さ（medium: バランス型 / high: より時間をかける）
-model_reasoning_effort = "high"
+model_reasoning_effort = "xhigh"
 
 # 出力トーン
 personality = "pragmatic"
@@ -54,7 +54,6 @@ trust_level = "trusted"
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/google-apps-scripts"]
 trust_level = "trusted"
 
-
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/rag-experiment"]
 trust_level = "trusted"
 
@@ -64,14 +63,11 @@ trust_level = "trusted"
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/learno"]
 trust_level = "trusted"
 
-
 [projects."/Users/yoshihiko/Documents/Codex/2026-07-25/realtime-voice-chat"]
 trust_level = "trusted"
 
-
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/hermes-managements"]
 trust_level = "trusted"
-
 
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/homebase"]
 trust_level = "trusted"
@@ -79,26 +75,17 @@ trust_level = "trusted"
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/pi-harness"]
 trust_level = "trusted"
 
-
-
-
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/maneki"]
 trust_level = "trusted"
 
 [projects."/Users/yoshihiko/ghq/github-anvil/shuto-takizawa/mnd-works"]
 trust_level = "trusted"
 
-[projects."/private/tmp/claude-501/-Users-yoshihiko-ghq-github-com-yoshihiko555-dotfiles/7e9af8a9-6507-465b-ab63-3af3be6d60d7/scratchpad/mcp-smoke"]
-trust_level = "trusted"
-
 [projects."/Users/yoshihiko/ghq/github-anvil/shuto-takizawa/work-knowledge"]
 trust_level = "trusted"
 
-
-
-
-
-
+[projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/learno/.worktrees/20261128T1726-show-resume-marker-c0047c754417b345"]
+trust_level = "trusted"
 
 # END managed-trust-projects
 

@@ -35,3 +35,10 @@ trust_level = "trusted"
 
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/hermes-managements"]
 trust_level = "trusted"
+
+[projects."/Users/yoshihiko/ghq/github-anvil/Anvil-Co-Ltd/thkz"]
+trust_level = "trusted"
+
+[projects."/Users/yoshihiko/ghq/github-anvil/shuto-takizawa/mnd-works"]
+trust_level = "trusted"
+
