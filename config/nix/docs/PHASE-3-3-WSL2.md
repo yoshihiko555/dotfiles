@@ -173,7 +173,7 @@ Nix 側で表現するのは **パッケージ集合とリンク対象ファイ�
 | `aliases.zsh` | 要分岐 | `ls -G`、Dia 系 alias が macOS 依存 |
 | `functions.zsh` | 要分岐 | `mdopen` は既に `xdg-open` fallback あり |
 | `tmux.zsh` / `docker.zsh` / `wt.zsh` / `repo.zsh` | 共通 | dotfiles 絶対パスの変数化が望ましい |
-| `trust.zsh` | 共通 | Codex trust 管理。リポジトリパスを直書き |
+| `trust.zsh` | **廃止** | 2026-12-01 に Taskfile（`codex-trust-audit` / `codex-trust-prune`）へ移行。移植不要 |
 | `claude.zsh` / `cc-interrupt.zsh` | 要分岐 | Q1 で確定（2026-08-17、下記「保留事項」参照）。移植対象。`claude.zsh` は `HOMEBREW_PREFIX` 依存の除去が必要。`ccw` / `taktw` の会社アカウント切替部分は WSL2 では不要 |
 | `takt.zsh` | **移植対象外** | Q1 で確定（2026-08-17）。WSL2 では takt を使わない |
 | `.zshenv` の `/opt/homebrew` | macOS 専用 | Linux では不要 |

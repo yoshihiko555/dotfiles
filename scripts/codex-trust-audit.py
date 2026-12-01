@@ -67,7 +67,7 @@ def main():
         print(f"  {key:<10}: {count}")
     print(
         "\nhint:\n"
-        "  - missing の削除候補は trust prune で確認し、trust prune --apply で設定から削除\n"
+        "  - missing の削除候補は task codex-trust-prune で確認し、-- --apply を付けて設定から削除\n"
         "  - temp-like は用途を確認し、信頼が不要なら untrusted に変更\n"
         '  - 変更例: [projects."/path"] の trust_level = "untrusted"'
     )

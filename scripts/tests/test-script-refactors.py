@@ -1,4 +1,4 @@
-"""実設定を使わず、Python / Task / shell 関数の入口を検証する。"""
+"""実設定を使わず、Python / Task の入口を検証する。"""
 
 import importlib.util
 import json
@@ -169,7 +169,7 @@ class ScriptTests(ScriptFixture):
             result.stdout.endswith("projects.*.trust_level は未設定です。\n")
         )
 
-    def test_audit_normal_output_and_shell_entry(self):
+    def test_audit_normal_output_and_task_entry(self):
         self.config.write_text(
             '[projects."/missing-audit-fixture"]\ntrust_level = "trusted"\n'
         )
@@ -183,26 +183,34 @@ class ScriptTests(ScriptFixture):
             "summary:\n  total     : 1\n  trusted   : 1\n  untrusted : 0\n"
             "  missing   : 1\n  temp-like : 0\n\n"
             "hint:\n"
-            "  - missing の削除候補は trust prune で確認し、trust prune --apply で設定から削除\n"
+            "  - missing の削除候補は task codex-trust-prune で確認し、-- --apply を付けて設定から削除\n"
             "  - temp-like は用途を確認し、信頼が不要なら untrusted に変更\n"
             '  - 変更例: [projects."/path"] の trust_level = "untrusted"\n'
         )
         self.assertEqual(result.stdout, expected)
-        if shutil.which("zsh"):
+        if shutil.which("task"):
+            repo = self.root / "repo with spaces"
+            (repo / "scripts").mkdir(parents=True)
+            (repo / "taskfiles").mkdir()
+            (repo / "codex").mkdir()
+            shutil.copy2(SCRIPTS / "codex-trust-audit.py", repo / "scripts")
+            shutil.copy2(ROOT / "taskfiles/util.yml", repo / "taskfiles/util.yml")
+            (repo / "Taskfile.yml").write_text(
+                'version: "3"\nincludes:\n  util:\n    taskfile: ./taskfiles/util.yml\n    flatten: true\n'
+            )
+            (repo / "codex/config.toml").symlink_to(self.config)
             result = subprocess.run(
-                [
-                    "zsh",
-                    "-f",
-                    "-c",
-                    'source "$DOTFILES/shell/zsh/trust.zsh"; trust audit',
-                ],
-                env=dict(self.env, DOTFILES=str(ROOT)),
+                ["task", "--dir", str(repo), "codex-trust-audit", "TARGET=codex"],
+                env=self.env,
                 capture_output=True,
                 text=True,
                 check=False,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(result.stdout, expected)
+            self.assertEqual(
+                result.stdout,
+                expected.replace(str(self.config), str(repo / "codex/config.toml")),
+            )
 
     @unittest.skipUnless(shutil.which("task"), "Task が必要")
     def test_task_entry_in_repository_path_with_spaces(self):

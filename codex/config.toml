@@ -35,7 +35,7 @@ notify = ["/Users/yoshihiko/.codex/computer-use/Codex Computer Use.app/Contents/
 # ---- 信頼済みプロジェクト ----
 # 現行形式: [projects."/absolute/path"] + trust_level = "trusted" | "untrusted"
 # BEGIN managed-trust-projects
-# trust add/rm で自動更新
+# codex-trust-manage.sh add/rm で自動更新
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/ai-orchestra"]
 trust_level = "trusted"
 

@@ -144,7 +144,7 @@ render_managed_block() {
   local entries="$1"
   {
     echo "# BEGIN managed-trust-projects"
-    echo "# trust add/rm で自動更新"
+    echo "# codex-trust-manage.sh add/rm で自動更新"
     if [[ ! -s "$entries" ]]; then
       echo "# (empty)"
     else

@@ -16,7 +16,6 @@
 | `docker.zsh` | Docker 操作 (dex, dcf)、図解ガイドの読み上げ用 VOICEVOX の起動と停止 (voicevox) |
 | `wt.zsh` | git worktree 操作 (wt) |
 | `repo.zsh` | `repo` で ghq のリポジトリと `.worktrees/` 直下のディレクトリから移動先を fzf で選ぶ |
-| `trust.zsh` | Codex trust 管理 (trust) |
 | `cc-interrupt.zsh` | Claude Code 中断証跡ロガー (cc_interrupt) |
 | `claude.zsh` | Claude Code の会社アカウント（`ccw`）、プロファイル起動（`ccp`）、[CLIProxyAPI 経由の起動](../../shared/cliproxyapi/README.md)（`ccx` / `ccx -f`）、サブエージェントへの委譲（`ccf`）、[claude-swap の認証更新](../../config/nix/docs/CLAUDE-SWAP.md#認証の更新)（`cswap-relogin`） |
 | `codex.zsh` | Codex CLI 会社アカウント切替 (cxw) |
@@ -62,22 +61,6 @@ ccu help                # チートシート（-h / --help も同じ）
 - 1 つが失敗しても残りは出し、最後に非 0 で終わる。
 - `--offline` は既定で付けない。付けると内蔵の価格表だけになり、新しいモデルのコストが抜ける。外しても取りに行くのは価格表だけで、使用量は送らない。
 - `--compact` で列が減るのは Claude の表だけ（キャッシュの列と合計トークンの列が隠れ、金額にはキャッシュ分が入ったまま）。Codex の表は全列のまま出る。
-
-## Codex の trust 設定 (`trust`)
-
-```sh
-trust audit          # 登録されたパスの状態を確認
-trust prune          # 存在しないパスの削除候補を表示（変更なし）
-trust prune --apply  # 候補のプロジェクト設定をバックアップ付きで削除
-```
-
-- `prune` は実在するパスと symlink を残す。一時ディレクトリも存在していれば削除しない。
-- パスそのものやファイルは削除せず、Codex 設定内の対応するプロジェクト項目だけを削除する。
-- jq / taplo を使用し、対象外の設定が変わらないことを検証する。未対応の TOML 表記は書き込み前に停止する。
-- バックアップは `~/.local/state/dotfiles/trust-backups/` に保存する。
-  復旧時は表示された `.before` を設定の実体へ戻す（その後の変更まで戻るので事前に差分を確認する）。
-- `CODEX_CONFIG_PATH` で対象設定、`TRUST_BACKUP_DIR` でバックアップ先を変更できる。
-- 新しいターミナル、または `source "$DOTFILES/shell/zsh/trust.zsh"` で追加したサブコマンドを利用できる。
 
 ## 外出時のスリープ防止 (`awake`、macOS 専用)
 

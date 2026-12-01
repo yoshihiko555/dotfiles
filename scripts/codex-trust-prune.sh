@@ -10,7 +10,7 @@ case "${1:-}" in
     apply=true
     ;;
   *)
-    echo "使い方: trust prune [--apply]" >&2
+    echo "使い方: task codex-trust-prune [-- --apply]" >&2
     exit 1
     ;;
 esac
@@ -64,7 +64,7 @@ count=$(jq length "$work/missing.json")
   exit 0
 }
 $apply || {
-  echo "${count} 件。削除する場合は trust prune --apply を実行してください。"
+  echo "${count} 件。削除する場合は task codex-trust-prune -- --apply を実行してください。"
   exit 0
 }
 
