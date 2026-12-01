@@ -1,5 +1,7 @@
 # Taskfile.yml
 # 日常的なタスク管理用。環境と dotfiles の配線は nix-darwin + home-manager が担う。
+# taskfiles/ は分類ごとに分け、先頭の「# 一覧の見出し:」が task（引数なし）の見出しになる。
+# 見出しは下の includes の順に並ぶ。
 version: "3"
 
 includes:
@@ -12,15 +14,28 @@ includes:
   agents:
     taskfile: ./taskfiles/agents.yml
     flatten: true
-  util:
-    taskfile: ./taskfiles/util.yml
+  work:
+    taskfile: ./taskfiles/work.yml
+    flatten: true
+  mcp:
+    taskfile: ./taskfiles/mcp.yml
+    flatten: true
+  codex:
+    taskfile: ./taskfiles/codex.yml
     flatten: true
   cliproxy:
     taskfile: ./taskfiles/cliproxy.yml
     flatten: true
+  nix:
+    taskfile: ./taskfiles/nix.yml
+    flatten: true
+  maintenance:
+    taskfile: ./taskfiles/maintenance.yml
+    flatten: true
 
 tasks:
   default:
-    desc: どのタスクを使うか迷ったときに一覧を表示
+    desc: どのタスクを使うか迷ったときに分類ごとの一覧を表示
+    silent: true
     cmds:
-      - task --list
+      - bash "{{.ROOT_DIR}}/scripts/task-list.sh" "{{.ROOT_DIR}}"

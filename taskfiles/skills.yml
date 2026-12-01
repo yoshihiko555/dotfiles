@@ -1,11 +1,7 @@
+# 一覧の見出し: スキル・エージェント指示
 version: "3"
 
 tasks:
-  codex-work-init:
-    desc: 会社用 Codex の設定と common + codex-only + work のスキルをリンク
-    cmds:
-      - python3 "{{.ROOT_DIR}}/scripts/codex-work-init.py"
-
   # ====================
   # Skills 同期
   # ====================
@@ -123,13 +119,3 @@ tasks:
 
         link_absolute_dir "$common"
         link_absolute_dir "$work_skills"
-
-  claude-work-init:
-    desc: Git 管理外の会社用 Claude Code 設定ディレクトリを初期化
-    cmds:
-      - |
-        set -eu
-        work_config="${CLAUDE_WORK_CONFIG_DIR:-{{.HOME}}/.claude-work}"
-        mkdir -p "$work_config" "$work_config/skills"
-        echo "会社用 Claude config: $work_config"
-      - task: sync-claude-work-skills

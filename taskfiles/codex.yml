@@ -1,0 +1,46 @@
+# 一覧の見出し: Codex trust
+version: "3"
+
+tasks:
+  codex-trust-audit:
+    desc: Codex の trust 登録と各パスの有無を一覧（読み取り専用。既定は個人用と会社用の両方）
+    summary: |
+      使い方: TARGET=all|codex|codex-work
+      例: task codex-trust-audit TARGET=codex-work
+    silent: true
+    vars:
+      TARGET: '{{default "all" .TARGET}}'
+    cmds:
+      - |
+        case "{{.TARGET}}" in
+          all) targets="codex codex-work" ;;
+          codex | codex-work) targets="{{.TARGET}}" ;;
+          *) echo "TARGET は all / codex / codex-work のいずれかを指定してください: {{.TARGET}}" >&2; exit 1 ;;
+        esac
+        rc=0
+        for t in $targets; do
+          CODEX_CONFIG_PATH="{{.ROOT_DIR}}/$t/config.toml" python3 "{{.ROOT_DIR}}/scripts/codex-trust-audit.py" || rc=1
+        done
+        exit "$rc"
+
+  codex-trust-prune:
+    desc: パスが無くなったプロジェクトの trust を Codex 設定から削除（既定は確認のみ。-- --apply で削除）
+    summary: |
+      使い方: TARGET=all|codex|codex-work（既定は all）
+      例: task codex-trust-prune -- --apply
+    silent: true
+    vars:
+      TARGET: '{{default "all" .TARGET}}'
+    cmds:
+      - |
+        case "{{.TARGET}}" in
+          all) targets="codex codex-work" ;;
+          codex | codex-work) targets="{{.TARGET}}" ;;
+          *) echo "TARGET は all / codex / codex-work のいずれかを指定してください: {{.TARGET}}" >&2; exit 1 ;;
+        esac
+        rc=0
+        for t in $targets; do
+          echo "== $t/config.toml =="
+          CODEX_CONFIG_PATH="{{.ROOT_DIR}}/$t/config.toml" bash "{{.ROOT_DIR}}/scripts/codex-trust-prune.sh" {{.CLI_ARGS}} || rc=1
+        done
+        exit "$rc"

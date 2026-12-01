@@ -194,9 +194,9 @@ class ScriptTests(ScriptFixture):
             (repo / "taskfiles").mkdir()
             (repo / "codex").mkdir()
             shutil.copy2(SCRIPTS / "codex-trust-audit.py", repo / "scripts")
-            shutil.copy2(ROOT / "taskfiles/util.yml", repo / "taskfiles/util.yml")
+            shutil.copy2(ROOT / "taskfiles/codex.yml", repo / "taskfiles/codex.yml")
             (repo / "Taskfile.yml").write_text(
-                'version: "3"\nincludes:\n  util:\n    taskfile: ./taskfiles/util.yml\n    flatten: true\n'
+                'version: "3"\nincludes:\n  codex:\n    taskfile: ./taskfiles/codex.yml\n    flatten: true\n'
             )
             (repo / "codex/config.toml").symlink_to(self.config)
             result = subprocess.run(

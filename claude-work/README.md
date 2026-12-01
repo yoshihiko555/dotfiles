@@ -10,7 +10,7 @@
 
 ## 設定差分の確認と回収
 
-- 端末で設定を変えたら、dotfiles のルートで `task status` を実行する。`Claude work settings` は端末の実ファイルと前回反映時の参照コピーを比較する。[状態確認タスク](../taskfiles/util.yml)
+- 端末で設定を変えたら、dotfiles のルートで `task status` を実行する。`Claude work settings` は端末の実ファイルと前回反映時の参照コピーを比較する。[状態確認タスク](../taskfiles/dotfiles.yml)
 - リポジトリに残す変更があれば、`task adopt-settings TARGET=claude-work` で回収し、`git diff -- claude-work/settings.json` で内容を確認する。逆にリポジトリ側を編集したときは、`task apply-settings TARGET=claude-work` または `nxs` で反映する。[回収処理](../scripts/adopt-managed-settings.sh)・[反映処理](../scripts/apply-managed-settings.sh)
 
 `autoMode` と `modelSettings` は端末で自動生成される。回収時は両方を除外し、反映時は端末の値を引き継ぐ。`autoMode` には社内情報が含まれる場合がある。`task status` の比較が除外するのは `autoMode` だけなので、`modelSettings` だけの変化でも差分が表示されることがある。

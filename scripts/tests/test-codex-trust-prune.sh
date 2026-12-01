@@ -21,8 +21,8 @@ printf '%s\n' "[projects.\"$work/exists\"]" 'trust_level = "trusted"' \
 repo="$work/repo with spaces"
 mkdir -p "$repo/scripts" "$repo/taskfiles" "$repo/codex" "$repo/codex-work"
 cp "$ROOT"/scripts/codex-trust-prune.sh "$ROOT"/scripts/codex-trust-audit.py "$repo/scripts/"
-cp "$ROOT/taskfiles/util.yml" "$repo/taskfiles/"
-printf '%s\n' 'version: "3"' 'includes:' '  util:' '    taskfile: ./taskfiles/util.yml' '    flatten: true' >"$repo/Taskfile.yml"
+cp "$ROOT/taskfiles/codex.yml" "$repo/taskfiles/"
+printf '%s\n' 'version: "3"' 'includes:' '  codex:' '    taskfile: ./taskfiles/codex.yml' '    flatten: true' >"$repo/Taskfile.yml"
 ln -s "$work/link.toml" "$repo/codex/config.toml"
 ln -s "$work/work.toml" "$repo/codex-work/config.toml"
 # task は環境変数ではなく TARGET で対象を決める。
