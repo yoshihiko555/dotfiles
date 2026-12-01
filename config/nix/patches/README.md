@@ -5,46 +5,11 @@
 
 ---
 
-## takt の daemon が symlink の config.yaml で起動しない問題
-
-`takt-daemon-config-symlink.patch` は takt 0.75.0 向けの暫定修正。
-`hosts/macbook/packages.nix` の `taktPackage` で `postInstall` から適用する。
-ビルド済みの `dist/*.js` を対象にするため `patches =` ではなく `postInstall` で当てる。
-
-### 症状
-
-`takt manager` が `Daemon startup was not confirmed; see the global logs directory` で止まる。
-`~/.takt/logs/daemon-start-*.log` には次のエラーが出る。
-
-```
-Error: ELOOP: too many symbolic links encountered, open '/Users/<user>/.takt/config.yaml'
-    at async readPrivateFile (dist/infra/daemon/privateFile.js:26:18)
-    at async readDaemonConfiguration (dist/features/daemon/configuration.js:13:19)
-```
-
-daemon は設定を `readPrivateFile`（`O_NOFOLLOW` で開く）で読む。
-home-manager は `~/.takt/config.yaml` を symlink で配るため、開いた時点で `ELOOP` になる。
-daemon 以外の経路（`takt run` 等）は symlink を辿って読むので影響しない。
-
-### 修正内容
-
-`readDaemonConfiguration` だけ、`realpath` で行き先を解決してから `readPrivateFile` に渡す。
-`readPrivateFile` 自体は変えないので、IPC・lock 等の他のファイルは今までどおり symlink を開かない。
-
-### 更新・撤回
-
-`nxu takt` で takt を上げたら、`dist/features/daemon/configuration.js` が変わっていないかを確認する。
-変わっていればパッチが当たらず、ビルドが落ちる。
-上流で symlink を読めるようになったら、`packages.nix` の `taktPackage` とパッチを取り除く。
-撤回後は `takt manager` を起動し、`~/.takt/logs/` に増えた `daemon-start-*.log` が空であることを確認する
-（起動のたびに作られ、失敗時だけエラーが書かれる）。
-
----
-
 ## takt list の削除で squash merge 済みのブランチが残る問題
 
-`takt-list-delete-squashed-branch.patch` は takt 0.75.0 向けの暫定修正。
-適用方法は上と同じ（`taktPackage` の `postInstall`）。
+`takt-list-delete-squashed-branch.patch` は takt 0.75.0 向けの暫定修正（0.78.0 でもそのまま当たる）。
+`hosts/macbook/packages.nix` の `taktPackage` で `postInstall` から適用する。
+ビルド済みの `dist/*.js` を対象にするため `patches =` ではなく `postInstall` で当てる。
 
 ### 症状
 
@@ -72,6 +37,20 @@ Web UI（`takt ui`）の削除は同じ場面で `-D` を使っており、CLI �
 `nxu takt` で takt を上げたら、`dist/features/tasks/list/taskBranchLifecycleActions.js` が変わっていないかを確認する。
 変わっていればパッチが当たらず、ビルドが落ちる。
 上流で squash merge 済みのブランチも消せるようになったら、パッチと `packages.nix` の該当行を取り除く。
+
+---
+
+## takt の daemon が symlink の config.yaml で読めない問題（2026-12-01 撤去）
+
+`takt-daemon-config-symlink.patch` は takt 0.75.0 向けの暫定修正だった。
+daemon（`takt manager` の常駐プロセス）が `~/.takt/config.yaml` を `O_NOFOLLOW` で開くため、
+home-manager の symlink だと `ELOOP` で起動できなかった。
+
+takt 0.78.0 で、daemon が symlink の設定ファイルを辿って読むようになった（上流 #2100）。
+同じ版で `dist/features/daemon/configuration.js` が書き換わりパッチが当たらなくなったため、
+パッチと `taktPackage` の該当行を取り除いた。
+
+再発した場合は `~/.takt/logs/daemon-start-*.log` に `ELOOP` が出ていないかを確認する。
 
 ---
 

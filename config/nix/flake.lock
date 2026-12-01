@@ -128,11 +128,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1795657978,
-        "narHash": "sha256-rU6UvOdq6sYoXKAV1c6oaLzYahPcF8aiL/sMj8SL7Uw=",
+        "lastModified": 1796095134,
+        "narHash": "sha256-xyfGZBsmZiz0ZaZb/eatQvDnGJtigFA70WAFsJhvACk=",
         "owner": "nrslib",
         "repo": "takt",
-        "rev": "bba6f2315afd914a2d3517266b20b869cf2311be",
+        "rev": "cb273907fba2b65acd7f46540f42621ce7bc3051",
         "type": "github"
       },
       "original": {
