@@ -34,8 +34,6 @@ notify = ["/Users/yoshihiko/.codex/computer-use/Codex Computer Use.app/Contents/
 
 # ---- 信頼済みプロジェクト ----
 # 現行形式: [projects."/absolute/path"] + trust_level = "trusted" | "untrusted"
-# BEGIN managed-trust-projects
-# codex-trust-manage.sh add/rm で自動更新
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/ai-orchestra"]
 trust_level = "trusted"
 
@@ -86,8 +84,6 @@ trust_level = "trusted"
 
 [projects."/Users/yoshihiko/ghq/github.com/yoshihiko555/learno/.worktrees/20261128T1726-show-resume-marker-c0047c754417b345"]
 trust_level = "trusted"
-
-# END managed-trust-projects
 
 # ---- 機能フラグ（手動管理） ----
 [features]

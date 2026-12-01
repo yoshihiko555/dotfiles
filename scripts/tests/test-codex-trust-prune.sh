@@ -55,13 +55,13 @@ cmp "$work/work.toml" "$work/work-before"
 ' >/dev/null
 for backup in "$work"/backups/*.before; do cmp "$backup" "$work/before"; done
 cp "$work/config.toml" "$work/after"
-CODEX_CONFIG_PATH="$work/link.toml" bash "$ROOT/scripts/codex-trust-manage.sh" prune --apply >"$work/output"
+CODEX_CONFIG_PATH="$work/link.toml" bash "$ROOT/scripts/codex-trust-prune.sh" --apply >"$work/output"
 cmp "$work/config.toml" "$work/after"
 echo '成功: task からの削除・missing のみ削除・設定/リンク保持・対象外の設定は不変・バックアップ・冪等性'
 
 printf '%s\n' 'broken = [' >"$work/config.toml"
 cp "$work/config.toml" "$work/invalid"
-if CODEX_CONFIG_PATH="$work/link.toml" bash "$ROOT/scripts/codex-trust-manage.sh" prune --apply >"$work/output" 2>&1; then exit 1; fi
+if CODEX_CONFIG_PATH="$work/link.toml" bash "$ROOT/scripts/codex-trust-prune.sh" --apply >"$work/output" 2>&1; then exit 1; fi
 cmp "$work/config.toml" "$work/invalid"
 echo '成功: 不正な TOML は変更せず停止'
 

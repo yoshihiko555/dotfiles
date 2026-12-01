@@ -35,7 +35,6 @@ task codex-trust-prune -- --apply    # 候補のプロジェクト設定をバ�
 - jq / taplo を使用し、対象外の設定が変わらないことを検証する。未対応の TOML 表記は書き込み前に停止する。
 - バックアップは `~/.local/state/dotfiles/trust-backups/` に保存する。`TRUST_BACKUP_DIR` で変更できる。
   復旧時は表示された `.before` を設定の実体へ戻す（その後の変更まで戻るので事前に差分を確認する）。
-- 手で追加・削除するときは `scripts/codex-trust-manage.sh add|rm [path]` を使う（既定は個人用。会社用は `CODEX_CONFIG_PATH` で指定）。
 
 ## 関連手順
 
