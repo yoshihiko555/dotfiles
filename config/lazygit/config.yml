@@ -22,7 +22,7 @@ customCommands:
         exit 1
       fi
 
-      AGY_MODEL="${AGY_MODEL:-Gemini 3.8 Flash (Low)}"
+      AGY_MODEL="${AGY_MODEL:-Gemini 4 Hydrogen (Low)}"
 
       echo ""
       echo "  ╭─────────────────────────────────────────────╮"
