@@ -1,6 +1,8 @@
 -- smart-splits.nvim: Neovim ↔ tmux/herdr シームレスペイン移動/リサイズ
 return {
   "mrjones2014/smart-splits.nvim",
+  -- v3 は mux 連携が別プラグインに分かれ、下の herdr 上書きが動かないため v2 に留める
+  tag = "v2.1.1-final",
   lazy = false,
   config = function()
     -- マルチプレクサは明示指定せず自動判定に任せる。
