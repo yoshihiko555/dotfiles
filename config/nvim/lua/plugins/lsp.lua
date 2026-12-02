@@ -4,6 +4,7 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     dependencies = {
       "hrsh7th/cmp-nvim-lsp",
+      "b0o/SchemaStore.nvim",
     },
     config = function()
       -- Neovim標準のLSPキーマップを解除し、<leader>l 配下へ統一
@@ -94,8 +95,48 @@ return {
         },
       })
 
-      -- サーバー本体は Nix で入れる（ADR-20260925-0005）
-      vim.lsp.enable({ "gopls", "lua_ls", "nixd", "pyright", "ts_ls" })
+      -- 文書・設定ファイル向け。整形は conform に任せ、保存時に LSP が整形しないようにする
+      local without_formatting = function(client)
+        client.server_capabilities.documentFormattingProvider = false
+        client.server_capabilities.documentRangeFormattingProvider = false
+      end
+
+      vim.lsp.config("marksman", {
+        capabilities = capabilities,
+        on_init = without_formatting,
+      })
+
+      vim.lsp.config("jsonls", {
+        capabilities = capabilities,
+        on_init = without_formatting,
+        settings = {
+          json = {
+            schemas = require("schemastore").json.schemas(),
+            validate = { enable = true },
+          },
+        },
+      })
+
+      vim.lsp.config("yamlls", {
+        capabilities = capabilities,
+        on_init = without_formatting,
+        settings = {
+          yaml = {
+            -- スキーマは SchemaStore.nvim から渡す（yamlls 自身の取得は止める）
+            schemaStore = { enable = false, url = "" },
+            schemas = require("schemastore").yaml.schemas(),
+            format = { enable = false },
+          },
+        },
+      })
+
+      vim.lsp.config("taplo", {
+        capabilities = capabilities,
+        on_init = without_formatting,
+      })
+
+      -- サーバー本体は Nix で入れる（ADR-20260925-0005）。taplo は MacBook のみ
+      vim.lsp.enable({ "gopls", "lua_ls", "nixd", "pyright", "ts_ls", "marksman", "jsonls", "yamlls", "taplo" })
 
       -- diagnostics 表示設定
       vim.diagnostic.config({
@@ -155,8 +196,12 @@ return {
           map("n", "<leader>lc", vim.lsp.codelens.run, "コードレンズを実行")
           map("n", "<leader>lp", vim.lsp.buf.signature_help, "引数情報を表示")
           map("n", "<leader>le", vim.diagnostic.open_float, "行の診断を表示")
-          map("n", "<leader>lk", vim.diagnostic.goto_prev, "前の診断へ")
-          map("n", "<leader>lj", vim.diagnostic.goto_next, "次の診断へ")
+          map("n", "<leader>lk", function()
+            vim.diagnostic.jump({ count = -1, float = true })
+          end, "前の診断へ")
+          map("n", "<leader>lj", function()
+            vim.diagnostic.jump({ count = 1, float = true })
+          end, "次の診断へ")
         end,
       })
     end,

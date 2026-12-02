@@ -5,6 +5,10 @@ vim.g.maplocalleader = " "
 -- Core settings (loaded before lazy.nvim so editor works even if lazy breaks)
 require("core.options")
 require("core.keymaps")
+-- 0.12 の試験的なメッセージ UI。長いメッセージで「Press ENTER」の待ちを出さない
+pcall(function()
+  require("vim._core.ui2").enable({})
+end)
 -- Claude CLI 連携（自作ミニプラグイン）
 require("ai.claude").setup()
 -- Bootstrap lazy.nvim
@@ -31,4 +35,6 @@ require("lazy").setup({
   },
   install = { colorscheme = { "tokyonight", "habamax" } },
   checker = { enabled = false },
+  -- luarocks を要るプラグインは無い（checkhealth の hererocks エラーを出さない）
+  rocks = { enabled = false },
 })

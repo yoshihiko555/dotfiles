@@ -36,6 +36,12 @@ map("n", "<leader>tr", function()
   end)
 end, "タブの名前を変更")
 
+-- Undo 履歴（0.12 組み込みの nvim.undotree）
+map("n", "<leader>uu", function()
+  vim.cmd.packadd("nvim.undotree")
+  vim.cmd.Undotree()
+end, "Undo履歴を開閉")
+
 -- Quickfix / location list 操作（]q / [q は Neovim 組み込み）
 map("n", "<leader>xq", "<cmd>copen<cr>", "Quickfixを開く")
 map("n", "<leader>xc", "<cmd>cclose<cr>", "Quickfixを閉じる")

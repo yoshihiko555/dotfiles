@@ -33,8 +33,11 @@
     # typescript は typescript-language-server が内部で参照するため別に入れない
     gopls
     lua-language-server
+    marksman # Markdown
     nixd
     pyright
     typescript-language-server
+    vscode-langservers-extracted # JSON（vscode-json-language-server）
+    yaml-language-server
   ];
 }
