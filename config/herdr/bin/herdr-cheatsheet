@@ -10,7 +10,7 @@ set -euo pipefail
 # herdr / jq / fzf が見つからずに exit 127 になる。ここで補う。
 # herdr 自身の場所は HERDR_BIN_PATH がペインに渡されていればそれを使う。
 if [ -n "${HERDR_BIN_PATH:-}" ]; then
-  PATH="$(dirname "$HERDR_BIN_PATH"):$PATH"
+  PATH="${HERDR_BIN_PATH%/*}:$PATH"
 fi
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export PATH
@@ -28,9 +28,124 @@ trap '[ $? -ne 0 ] && _pause_on_error' EXIT
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 HERDR_CONFIG="$CONFIG_HOME/herdr/config.toml"
-SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-SCRIPT_PATH="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 HERDR_MD="${TMPDIR:-/tmp}/herdr-cheatsheet-generated.md"
+# 起動中の状態（索引・プレビュー内の一致位置・今いる一致・プレビューの広さ）を置く一時ディレクトリ。
+# 起動時に作り、fzf から呼ばれる各サブコマンドへは環境変数で渡す。
+STATE_DIR="${HERDR_CHEATSHEET_STATE:-}"
+PREVIEW_SIDE='right,72%,border-left,wrap'
+PREVIEW_MAX='down,99%,border-top,wrap'
+LABEL_SIDE=' Details '
+LABEL_MAX=' Details · n/N: 一致へ移動 '
+
+# glow の出力から検索語を探して色を付け、一致した行の番号を STATE_DIR/hits に書く。
+# glow は語ごとに色の制御文字を挟むので、制御文字を外した文字の並びで探してから色を差し込む。
+# 今いる一致（STATE_DIR/cur）だけ別の色にする。表示する内容が変わったら今いる一致を外す。
+# fzf から呼ばれるたびに読むので、外部コマンドを起動しない read で変数に入れる。
+IFS= read -r -d '' HIGHLIGHT_PY <<'PYEOF' || true
+import os
+import re
+import sys
+
+state, key, query = sys.argv[1], sys.argv[2], sys.argv[3]
+terms = [t.lower() for t in query.split()]
+text = sys.stdin.read()
+
+HIT = "\033[38;2;30;32;48;48;2;255;199;119m"
+CUR = "\033[1;38;2;30;32;48;48;2;255;150;108m"
+RESET = "\033[m"
+ESC = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def read(name):
+    try:
+        with open(os.path.join(state, name), encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+same = bool(state) and read("hits").split("\n", 1)[0] == key
+try:
+    cur = int(read("cur").strip()) if same else -1
+except ValueError:
+    cur = -1
+
+
+def spans(plain):
+    low = "".join(c.lower() if len(c.lower()) == 1 else c for c in plain)
+    marks = [False] * len(plain)
+    for term in terms:
+        pos = low.find(term)
+        while pos != -1:
+            for i in range(pos, pos + len(term)):
+                marks[i] = True
+            pos = low.find(term, pos + 1)
+    found = []
+    i = 0
+    while i < len(marks):
+        if not marks[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(marks) and marks[j]:
+            j += 1
+        found.append((i, j))
+        i = j
+    return found
+
+
+hit_lines = []
+out_lines = []
+for lineno, line in enumerate(text.split("\n"), 1):
+    tokens = []
+    pos = 0
+    for m in ESC.finditer(line):
+        tokens.extend((False, c) for c in line[pos:m.start()])
+        tokens.append((True, m.group()))
+        pos = m.end()
+    tokens.extend((False, c) for c in line[pos:])
+    found = spans("".join(t for is_esc, t in tokens if not is_esc)) if terms else []
+    if not found:
+        out_lines.append(line)
+        continue
+
+    color = {}
+    for s, e in found:
+        c = CUR if len(hit_lines) == cur else HIT
+        hit_lines.append(lineno)
+        for i in range(s, e):
+            color[i] = c
+
+    buf, active, ci, inside = [], [], 0, None
+    for is_esc, t in tokens:
+        if is_esc:
+            active = [] if t in ("\x1b[m", "\x1b[0m") else active + [t]
+            buf.append(t)
+            if inside:
+                buf.append(inside)
+            continue
+        c = color.get(ci)
+        if c != inside:
+            if inside:
+                buf.append(RESET + "".join(active))
+            if c:
+                buf.append(c)
+            inside = c
+        buf.append(t)
+        ci += 1
+    if inside:
+        buf.append(RESET + "".join(active))
+    out_lines.append("".join(buf))
+
+sys.stdout.write("\n".join(out_lines))
+
+if state:
+    with open(os.path.join(state, "hits"), "w", encoding="utf-8") as f:
+        f.write(key + "\n" + "".join(f"{n}\n" for n in hit_lines))
+    if not same:
+        with open(os.path.join(state, "cur"), "w", encoding="utf-8") as f:
+            f.write("-1\n")
+PYEOF
 
 render_preview() {
   local path="$1"
@@ -38,11 +153,14 @@ render_preview() {
   local end_line="$3"
   local tool="$4"
   local title="$5"
+  local query="${6:-}"
   local width="${FZF_PREVIEW_COLUMNS:-100}"
+  local key
 
   if [ "$width" -gt 8 ]; then
     width=$((width - 4))
   fi
+  key="$path:$start_line:$end_line:$width:$query"
 
   {
     printf '# %s · %s\n\n' "$tool" "$title"
@@ -52,12 +170,183 @@ render_preview() {
       printf '> Prefix: **%s**\n\n' "${herdr_prefix:-ctrl+q}"
     fi
     sed -n "${start_line},${end_line}p" "$path" | sed '1{/^#/d;}'
-  } | glow -s dark -w "$width" -
+  } | glow -s dark -w "$width" - | if [ -n "$query" ]; then
+    python3 -c "$HIGHLIGHT_PY" "$STATE_DIR" "$key" "$query"
+  else
+    # 検索語が無ければ色付けは要らない。n / N が前の検索語の位置へ飛ばないよう、一致なしとだけ記録する。
+    [ -z "$STATE_DIR" ] || printf '%s\n' "$key" >"$STATE_DIR/hits"
+    cat
+  fi
 }
 
+# 一覧が 0 件の間も fzf はプレビューを呼ぶことがあるので、項目が無ければ何も出さない。
+# 失敗しても fzf の画面の裏で Enter 待ちを始めないよう、EXIT の trap は外す（エラーはプレビューに出る）。
 if [ "${1:-}" = "--preview" ]; then
+  trap - EXIT
   shift
+  [ -n "${1:-}" ] && [ -n "${2:-}" ] || exit 0
   render_preview "$@"
+  exit 0
+fi
+
+# 以下の --toggle-max / --reset-nav / --nav は fzf の transform から呼ばれ、fzf の操作を標準出力に返す。
+# fzf の画面の裏で Enter 待ちを始めないよう、EXIT の trap を外して常に 0 で終える。
+
+# Enter: プレビューを画面いっぱいに広げ、n / N を一致の移動に使う。もう一度押すと戻し、n / N は文字入力に戻す。
+# 幅が変わると一致の行番号も変わるので、広げたあと描き直す（fzf は配置を変えただけでは描き直さない）。
+if [ "${1:-}" = "--toggle-max" ]; then
+  trap - EXIT
+  rm -f "$STATE_DIR/scrolled"
+  if [ "$(cat "$STATE_DIR/mode" 2>/dev/null)" = "max" ]; then
+    echo side >"$STATE_DIR/mode" || true
+    echo "change-preview-window($PREVIEW_SIDE)+unbind(n,N)+change-preview-label($LABEL_SIDE)+refresh-preview"
+  else
+    echo max >"$STATE_DIR/mode" || true
+    echo "change-preview-window($PREVIEW_MAX)+rebind(n,N)+change-preview-label($LABEL_MAX)+refresh-preview"
+  fi
+  exit 0
+fi
+
+# 項目や検索語が変わったら、n / N で送ったプレビューの位置と見出しの件数を元に戻す。
+if [ "${1:-}" = "--reset-nav" ]; then
+  trap - EXIT
+  layout=$PREVIEW_SIDE
+  label=$LABEL_SIDE
+  if [ "$(cat "$STATE_DIR/mode" 2>/dev/null)" = "max" ]; then
+    layout=$PREVIEW_MAX
+    label=$LABEL_MAX
+  fi
+  actions="change-preview-label($label)"
+  if [ -e "$STATE_DIR/scrolled" ]; then
+    rm -f "$STATE_DIR/scrolled"
+    actions="change-preview-window($layout)+$actions"
+  fi
+  echo "$actions"
+  exit 0
+fi
+
+# n / N: プレビュー内の次 / 前の一致へ移り、その行を画面の中央に出す。端まで行ったら反対の端へ回る。
+if [ "${1:-}" = "--nav" ]; then
+  trap - EXIT
+  python3 - "$STATE_DIR" "${2:-next}" "$PREVIEW_SIDE" "$PREVIEW_MAX" "$LABEL_MAX" <<'PYEOF' || true
+import os
+import sys
+
+state, direction, side, maxed, label = sys.argv[1:6]
+
+
+def read(name):
+    try:
+        with open(os.path.join(state, name), encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+lines = [int(n) for n in read("hits").split("\n")[1:] if n.strip()]
+if not lines:
+    print(f"change-preview-label({label.rstrip()} · 一致なし )")
+    sys.exit()
+
+try:
+    cur = int(read("cur").strip())
+except ValueError:
+    cur = -1
+if direction == "prev":
+    cur = len(lines) - 1 if cur < 0 else (cur - 1) % len(lines)
+else:
+    cur = (cur + 1) % len(lines)
+
+with open(os.path.join(state, "cur"), "w", encoding="utf-8") as f:
+    f.write(f"{cur}\n")
+with open(os.path.join(state, "scrolled"), "w", encoding="utf-8") as f:
+    f.write("1\n")
+
+layout = maxed if read("mode").strip() == "max" else side
+print(
+    f"change-preview-window({layout},+{lines[cur]}-/2)+refresh-preview"
+    f"+change-preview-label( Details · {cur + 1}/{len(lines)} )"
+)
+PYEOF
+  exit 0
+fi
+
+# 検索欄の入力のたびに fzf の reload から呼ばれ、起動時に作った索引から一覧を作り直す。
+# fzf は表示していない列を検索できないため、fzf の検索は --disabled で止めてここで絞り込む。
+# 空白で区切った語をすべて含む項目を、タイトル → 節の見出し → 本文の順に並べる。
+# 本文に一致した項目は、その語を含む ## 節だけをプレビューできるよう行の範囲を絞って返す。
+# fzf の画面の裏で Enter 待ちを始めないよう、EXIT の trap を外して常に 0 で終える。
+if [ "${1:-}" = "--filter" ]; then
+  trap - EXIT
+  python3 - "$STATE_DIR/index.json" "${2:-}" <<'PYEOF' || true
+import json
+import sys
+
+index_path, query = sys.argv[1], sys.argv[2]
+terms = [t.lower() for t in query.split()]
+
+with open(index_path, encoding="utf-8") as f:
+    entries = json.load(f)
+
+TOOL = "\033[38;2;130;170;255m"
+HIT = "\033[38;2;255;199;119m"
+DIM = "\033[38;2;130;139;184m"
+RESET = "\033[0m"
+
+
+def has_all(text):
+    return all(t in text for t in terms)
+
+
+def highlight(text):
+    low = text.lower()
+    if not terms or len(low) != len(text):
+        return text
+    mask = [False] * len(text)
+    for term in terms:
+        pos = low.find(term)
+        while pos != -1:
+            for i in range(pos, pos + len(term)):
+                mask[i] = True
+            pos = low.find(term, pos + 1)
+    out = []
+    for i, ch in enumerate(text):
+        if mask[i] and (i == 0 or not mask[i - 1]):
+            out.append(HIT)
+        out.append(ch)
+        if mask[i] and (i == len(text) - 1 or not mask[i + 1]):
+            out.append(RESET)
+    return "".join(out)
+
+
+def row(entry, title, start, end, body_hit=False):
+    display = f"  {TOOL}{entry['label']:<10}{RESET}  {highlight(title)}"
+    if body_hit:
+        display += f"  {DIM}本文{RESET}"
+    return "\t".join([display, entry["path"], str(start), str(end), entry["tool"], title])
+
+
+tiers = ([], [], [])
+for entry in entries:
+    head = f"{entry['tool']} {entry['title']}".lower()
+    if has_all(head):
+        tiers[0].append(row(entry, entry["title"], entry["start"], entry["end"]))
+        continue
+    for sec in entry["sections"]:
+        title = entry["title"]
+        sec_head = head
+        if sec["title"]:
+            title = f"{entry['title']} › {sec['title']}"
+            sec_head = f"{head}\n{sec['title'].lower()}"
+        if has_all(sec_head):
+            tiers[1].append(row(entry, title, sec["start"], sec["end"]))
+        elif has_all(f"{sec_head}\n{sec['text']}"):
+            tiers[2].append(row(entry, title, sec["start"], sec["end"], body_hit=True))
+
+for tier in tiers:
+    for line in tier:
+        print(line)
+PYEOF
   exit 0
 fi
 
@@ -213,14 +502,10 @@ add_entry() {
   local path="$3"
   local start_line="$4"
   local end_line="$5"
-  local tool_label
   local plain_title
-  local display
 
-  tool_label=$(printf '%s' "$tool" | tr '[:lower:]' '[:upper:]')
   plain_title=$(printf '%s' "$title" | sed 's/`//g')
-  printf -v display '  \033[38;2;130;170;255m%-10s\033[0m  %s' "$tool_label" "$plain_title"
-  entries+=("$display"$'\t'"$path"$'\t'"$start_line"$'\t'"$end_line"$'\t'"$tool"$'\t'"$plain_title")
+  entries+=("$path"$'\t'"$start_line"$'\t'"$end_line"$'\t'"$tool"$'\t'"$plain_title")
 }
 
 add_sectioned_file() {
@@ -299,8 +584,79 @@ if [ ${#entries[@]} -eq 0 ]; then
   exit 1
 fi
 
-printf '%s\n' "${entries[@]}" | fzf \
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+SCRIPT_PATH="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+STATE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/herdr-cheatsheet.XXXXXX")
+export HERDR_CHEATSHEET_STATE="$STATE_DIR"
+_cleanup() {
+  local rc=$?
+  rm -rf "$STATE_DIR"
+  if [ "$rc" -ne 0 ]; then
+    _pause_on_error
+  fi
+}
+trap _cleanup EXIT
+
+# 各項目の本文を ## 節ごとに読み込み、--filter が打鍵のたびに使う索引を作る。
+# 1 ファイルで 1 項目の操作表（nvim など）は、本文の一致をその節に絞れるよう節に分けておく。
+python3 - "$STATE_DIR/index.json" "${entries[@]}" <<'PYEOF'
+import json
+import sys
+
+out_path, rows = sys.argv[1], sys.argv[2:]
+files = {}
+entries = []
+
+
+def plain(text):
+    return text.replace("`", "").strip()
+
+
+for raw in rows:
+    path, start, end, tool, title = raw.split("\t")
+    start, end = int(start), int(end)
+    if path not in files:
+        with open(path, encoding="utf-8") as f:
+            files[path] = f.read().splitlines()
+    lines = files[path]
+
+    sections = []
+    cur = {"title": None, "start": start, "lines": []}
+    in_fence = False
+    for n in range(start, min(end, len(lines)) + 1):
+        line = lines[n - 1]
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        if not in_fence and n != start and line.startswith("## "):
+            sections.append(cur)
+            cur = {"title": plain(line[3:]), "start": n, "lines": []}
+        cur["lines"].append(line)
+    sections.append(cur)
+
+    for i, sec in enumerate(sections):
+        sec["end"] = sections[i + 1]["start"] - 1 if i + 1 < len(sections) else end
+        sec["text"] = "\n".join(sec.pop("lines")).lower()
+
+    entries.append({
+        "tool": tool,
+        "label": tool.upper(),
+        "title": title,
+        "path": path,
+        "start": start,
+        "end": end,
+        "sections": sections,
+    })
+
+with open(out_path, "w", encoding="utf-8") as f:
+    json.dump(entries, f, ensure_ascii=False)
+PYEOF
+
+# fzf は子プロセスを $SHELL -c で起動する。zsh だと .zshenv を読んで 1 回 30ms ほど余計にかかるので bash に固定する。
+# 一致位置を戻す処理は一覧の移動のたびに走るため、画面を止めない bg-transform で呼ぶ。
+"$SCRIPT_PATH" --filter "" | fzf \
+  --with-shell='bash -c' \
   --ansi \
+  --disabled \
   --delimiter=$'\t' \
   --with-nth=1 \
   --layout=reverse \
@@ -311,21 +667,26 @@ printf '%s\n' "${entries[@]}" | fzf \
   --border=rounded \
   --border-label=' Cheat Sheet · Preview (herdr) ' \
   --input-border=rounded \
-  --input-label=' Search ' \
+  --input-label=' Search（タイトル・本文） ' \
   --list-border=rounded \
   --list-label=' Topics ' \
   --preview-border=rounded \
   --preview-label=' Details ' \
   --header-border=line \
-  --header=' ↑↓/Ctrl-jk: topic   Enter: maximize   Ctrl-d/u: scroll   Ctrl-/: hide   Esc: close ' \
+  --header=' ↑↓/Ctrl-jk: topic   Enter: maximize (n/N: hit)   Ctrl-d/u: scroll   Ctrl-/: hide   Esc: close ' \
   --prompt=' 󰍉  ' \
   --pointer='▶' \
   --marker='●' \
-  --preview="$SCRIPT_PATH --preview {2} {3} {4} {5} {6}" \
-  --preview-window='right,72%,border-left,wrap' \
+  --preview="$SCRIPT_PATH --preview {2} {3} {4} {5} {6} {q}" \
+  --preview-window="$PREVIEW_SIDE" \
+  --bind="change:reload($SCRIPT_PATH --filter {q})+first+bg-transform($SCRIPT_PATH --reset-nav)" \
+  --bind="focus:bg-transform($SCRIPT_PATH --reset-nav)" \
+  --bind='start:unbind(n,N)' \
+  --bind="n:transform($SCRIPT_PATH --nav next)" \
+  --bind="N:transform($SCRIPT_PATH --nav prev)" \
   --bind='ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up' \
-  --bind='enter:change-preview-window(down,99%,border-top,wrap|right,72%,border-left,wrap)' \
-  --bind='ctrl-/:change-preview-window(hidden|)' \
+  --bind="enter:transform($SCRIPT_PATH --toggle-max)" \
+  --bind='ctrl-/:toggle-preview' \
   --color='fg:#c8d3f5,bg:#1e2030,hl:#ffc777' \
   --color='fg+:#c8d3f5,bg+:#3654a7,hl+:#ffc777' \
   --color='pointer:#c3e88d,marker:#c3e88d,prompt:#82aaff,spinner:#82aaff' \

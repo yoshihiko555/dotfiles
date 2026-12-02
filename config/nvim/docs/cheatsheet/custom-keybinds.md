@@ -8,8 +8,8 @@
 |------|--------|------|
 | `jj` | Insert | Normal モードに戻る |
 | `Esc` | Normal | 検索ハイライト解除 |
-| `]<Space>` | Normal | カーソル行の下に空行を挿入（Neovim 組み込み。Insert に入らない、`3]<Space>` や `.` で繰り返せる） |
-| `[<Space>` | Normal | カーソル行の上に空行を挿入（Neovim 組み込み。Insert に入らない、`3[<Space>` や `.` で繰り返せる） |
+| `]<Space>` | Normal | カーソル行の下に空行（改行だけ）を挿入（Neovim 組み込み。Insert に入らない、`3]<Space>` や `.` で繰り返せる） |
+| `[<Space>` | Normal | カーソル行の上に空行（改行だけ）を挿入（Neovim 組み込み。Insert に入らない、`3[<Space>` や `.` で繰り返せる） |
 
 ## ペイン移動 (smart-splits — Neovim ↔ tmux シームレス)
 

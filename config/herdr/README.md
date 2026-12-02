@@ -1,6 +1,6 @@
 # herdr
 
-MacBook では Ghostty の最初のウィンドウを開くと、ログインシェル経由で `herdr` が起動する。herdr 内で **`Ctrl+Q` を押してから `i`** を押すと操作表が開く。先頭の herdr の項目は、開くたびに [config.toml](config.toml) のキー設定と直前の説明コメントから生成される。[Ghostty の起動設定](../ghostty/config)・[操作表の生成スクリプト](bin/herdr-cheatsheet)
+MacBook では Ghostty の最初のウィンドウを開くと、ログインシェル経由で `herdr` が起動する。herdr 内で **`Ctrl+Q` を押してから `i`** を押すと操作表が開く。検索欄はタイトルに加えて本文も探し、本文に一致したときはその語を含む節だけを表示する。一致した箇所はプレビューで色が付き、`Enter` でプレビューを広げている間は `n` / `N` で次 / 前の一致へ移れる。先頭の herdr の項目は、開くたびに [config.toml](config.toml) のキー設定と直前の説明コメントから生成される。[Ghostty の起動設定](../ghostty/config)・[操作表の生成スクリプト](bin/herdr-cheatsheet)
 
 ## 設定の編集先
 
