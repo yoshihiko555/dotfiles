@@ -8,8 +8,8 @@
 |------|--------|------|
 | `jj` | Insert | Normal モードに戻る |
 | `Esc` | Normal | 検索ハイライト解除 |
-| `]<Space>` | Normal | カーソル行の下に空行を挿入（Insert に入らない） |
-| `[<Space>` | Normal | カーソル行の上に空行を挿入（Insert に入らない） |
+| `]<Space>` | Normal | カーソル行の下に空行を挿入（Neovim 組み込み。Insert に入らない、`3]<Space>` や `.` で繰り返せる） |
+| `[<Space>` | Normal | カーソル行の上に空行を挿入（Neovim 組み込み。Insert に入らない、`3[<Space>` や `.` で繰り返せる） |
 
 ## ペイン移動 (smart-splits — Neovim ↔ tmux シームレス)
 
@@ -200,7 +200,7 @@ Neovim へ `<S-F11>` として届かないため、F12 を使う。
 
 | キー | 説明 |
 |------|------|
-| `]q` / `[q` | 次/前の quickfix |
+| `]q` / `[q` | 次/前の quickfix（Neovim 組み込み。`3]q` のように回数を付けられる） |
 | `<leader>xq` | Quickfix 開く |
 | `<leader>xc` | Quickfix 閉じる |
 | `<leader>xl` | Location list 開く |
