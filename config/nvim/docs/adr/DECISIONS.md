@@ -12,7 +12,7 @@ Neovim のプラグイン導入・運用に関する意思決定の一覧。詳�
 | [ADR-20260302-0005](ADR-20260302-0005-which-key.md) | which-key.nvimの導入 | 採用 | 2026-03-02 | 学習補助 / キーマップ整理基盤 | UX |
 | [ADR-20260302-0006](ADR-20260302-0006-neo-tree.md) | ファイルエクスプローラーにneo-tree.nvimを採用 | 採用 | 2026-03-02 | tokyonight統一 / Git連携内蔵 / VSCode親和性 | Navigation |
 | [ADR-20260303-0007](ADR-20260303-0007-render-markdown.md) | バッファ内Markdownレンダリングにrender-markdown.nvimを採用 | 採用 | 2026-03-03 | tokyonightネイティブ / LazyVim公式 / Anti-conceal | Markdown |
-| [ADR-20260303-0008](ADR-20260303-0008-markdown-preview-mermaid.md) | Mermaid対応ブラウザプレビューにselimacerbas/markdown-preview.nvimを採用 | 採用 | 2026-03-03 | npm不要 / Mermaid自動SVG / WezTerm互換 | Markdown |
+| [ADR-20260303-0008](ADR-20260303-0008-markdown-preview-mermaid.md) | Mermaid対応ブラウザプレビューにselimacerbas/markdown-preview.nvimを採用 | 廃止 | 2026-03-03 | npm不要 / Mermaid自動SVG / WezTerm互換 | Markdown |
 | [ADR-20260313-0009](ADR-20260313-0009-gitsigns.md) | Git ガターサインに gitsigns.nvim を採用 | 採用 | 2026-03-13 | 全部入り / 依存ゼロ / デファクト標準 | Git |
 | [ADR-20260313-0010](ADR-20260313-0010-codediff-and-lazygit.md) | Diff Viewer に codediff.nvim を採用、lazygit との役割分担 | 採用 | 2026-03-13 | 文字レベルdiff / 活発メンテ / lazygit併用 | Git |
 | [ADR-20260915-0011](ADR-20260915-0011-image-preview-via-alfred.md) | 画像確認にパスコピーと Alfred を使い、Snacks の画像表示を休止 | 採用 | 2026-09-15 | tmux での残像・位置ずれ / 9月23日に herdr で画像表示を再開 | UX |

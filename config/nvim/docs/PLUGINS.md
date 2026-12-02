@@ -85,7 +85,6 @@ js-debug へ直接つなぐ。言語ごとの登録は各 `dap-<言語>.lua` か
 | プラグイン | 設定ファイル | 用途 | 導入理由 |
 |-----------|-------------|------|---------|
 | [render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim) | `plugins/render-markdown.lua` | Markdown のエディタ内プレビュー | 見出し・リスト等をエディタ内で装飾表示 |
-| [markdown-preview.nvim](https://github.com/selimacerbas/markdown-preview.nvim) | `plugins/markdown-preview.lua` | Markdown のブラウザプレビュー | Mermaid 等を含む Markdown をブラウザでリアルタイムプレビュー |
 | [mermaid-nvim](https://github.com/searleser97/mermaid-nvim) | `plugins/mermaid.lua` | Mermaid 図を文字で描画 | Markdown バッファ内で図を読み、`<leader>mf` で拡大できる |
 | [snacks.nvim](https://github.com/folke/snacks.nvim) | `plugins/snacks.lua` | herdr 内で画像を表示 | 編集中に画像ファイルや Markdown の画像リンクを確認できる |
 
