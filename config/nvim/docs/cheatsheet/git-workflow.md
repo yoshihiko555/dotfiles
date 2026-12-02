@@ -6,6 +6,7 @@
 |------|------|
 | `<leader>gc` | Git commits |
 | `<leader>gs` | Git status |
+| `<leader>gh` | 現在ファイルの履歴（CodeDiff）。Visual では選択行の履歴 |
 
 ## Git Hunk (`<leader>h` / gitsigns)
 
