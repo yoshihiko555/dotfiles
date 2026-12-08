@@ -43,7 +43,7 @@ Nix（home-manager）/ Homebrew（nix-darwin `homebrew.*` 宣言）のいずれ�
 | `notion` | | |
 | `notion-calendar` | | |
 | `notion-mail` | | |
-| `nudge` | | tap `yoshihiko555/nudge` は `hosts/macbook/homebrew.nix` で宣言済みだが cask 本体は未導入（意図的、2026-08-02判断） |
+| `nudge` | Notion のタスクをメニューバーに出す自作アプリ | cask 名は `nudge-notion`。`hosts/macbook/homebrew.nix` の `homebrew.casks` で宣言済み（2026-12-08 に手動ビルドから移行。実質的に管理対象外ではないが、原文保持のため掲載） |
 | `onedrive` | クラウドストレージ | |
 | `slack` | | |
 | `soundsource` | オーディオ管理 | |

@@ -8,7 +8,7 @@
     "coderabbitai/tap" # git-gtr
     "morantron/tmux-fingers" # tmux-fingers
     "nikitabobko/tap" # aerospace
-    "yoshihiko555/nudge" # 自作 tap（nudge cask 本体は未導入だが残す判断、2026-08-02）
+    "yoshihiko555/nudge" # 自作 tap（Nudge の cask nudge-notion）
   ];
 
   # nixpkgs 未収録 or 追従が遅く brew に残す formula（PHASE-3-2-BREW-INVENTORY.md）
@@ -44,5 +44,6 @@
     "terminal-browser"
     "wezterm@nightly"
     "zed"
+    "yoshihiko555/nudge/nudge-notion"
   ];
 }
