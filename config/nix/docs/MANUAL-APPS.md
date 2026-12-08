@@ -34,7 +34,7 @@ Nix（home-manager）/ Homebrew（nix-darwin `homebrew.*` 宣言）のいずれ�
 | `google-chrome` | ブラウザ | `hosts/hermes/homebrew.nix` の `homebrew.casks` で hermes 用に宣言済み（host 差分。macbook では未宣言＝本表の対象） |
 | `google-drive` | クラウドストレージ | |
 | `google-japanese-ime` | 日本語入力 | |
-| `hiddenbar` | メニューバー整理 | |
+| `hiddenbar` | メニューバー整理 | `hosts/macbook/homebrew.nix` の `homebrew.casks` で宣言済み（2026-12-08 に App Store 版から移行。実質的に管理対象外ではないが、原文保持のため掲載） |
 | `iterm2` | ターミナル | |
 | `karabiner-elements` | キーボードカスタマイズ | |
 | `logi-options+` | Logicool デバイス設定 | |

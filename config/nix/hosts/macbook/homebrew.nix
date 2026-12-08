@@ -34,6 +34,7 @@
     "easydict"
     "font-udev-gothic-nf"
     "ghostty"
+    "hiddenbar"
     "orbstack"
     "proxy-audio-device"
     "tablepro"
