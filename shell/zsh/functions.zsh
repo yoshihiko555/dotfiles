@@ -84,11 +84,6 @@ cheat() {
   hxs       適用 (admin 経由)
   hxg/hxrb  世代一覧 / ロールバック
 
-── Digital Garden ──────────────────────────
-  trend     今日のトレンドメモを開く
-  daily     daily ノート一覧
-  weekly    weekly クリッピング一覧
-
 ── Tmux ────────────────────────────────────
   t         tmux               ta   attach
   tl        list-sessions      td   detach

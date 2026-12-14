@@ -117,7 +117,7 @@ Nix 以前の問題として、現行 `shell/.zshrc` には Linux で壊れる�
 | `/Users/yoshihiko/.bun/_bun` | 絶対パスをハードコード | **見送り**。既に `[ -s ... ]` でガード済みで起動時エラーにならず、bun インストーラーの自動追記行のため書き換えても再追記されうる | — |
 | `claude-mem` alias | 絶対パスをハードコード | **見送り**。alias 定義はパスを解決しないので起動時は無害。同じくインストーラー管理下 | — |
 | `aliases.zsh` の `ls -G` | ~~BSD ls 専用~~ **誤り**。GNU coreutils にも `-G`（`--no-group`）があり Linux でもエラーにならない | 本フェーズで判断。色が付かず `ll` のグループ列が消えるだけの見た目の問題 | 保留 |
-| `aliases.zsh` の `trend` / `daily` / `weekly` | Dia (macOS) 依存 | 本フェーズで判断。起動時は無害で実行時に `open` が無いだけ。**Windows 端末に Dia を入れる予定が無いなら対応不要** | 保留 |
+| `aliases.zsh` の `trend` / `daily` / `weekly` | Dia (macOS) 依存 | alias ごと廃止（2026-12-14） | 済 |
 
 `.zshrc` には既に `[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local` の仕組みがあるため、
 **ホスト固有の記述はここへ逃がす**のが基本方針。

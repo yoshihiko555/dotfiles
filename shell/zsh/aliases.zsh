@@ -113,12 +113,6 @@ alias vd='NVIM_APPNAME=nvim-dev nvim'
 alias code='code .'
 alias zed='zed .'
 
-# Digital Garden
-DG_ROOT=~/ghq/github.com/yoshihiko555/digital-garden
-alias trend="open -a Dia \$DG_ROOT/content/daily/\$(date +%Y%m%d)-trend.md"
-alias daily="mdopen \$DG_ROOT/content/daily/"
-alias weekly="mdopen \$DG_ROOT/content/clippings/weekly/"
-
 # Ai Orchestra
 OCHE_ROOT=~/ghq/github.com/yoshihiko555/ai-orchestra
 alias orche="python \$OCHE_ROOT/scripts/orchestra-manager.py"
