@@ -102,7 +102,6 @@ cheat() {
   fkill     プロセスを選んで kill
   dex       docker コンテナに入る
   dcf       compose ファイルを選んで docker compose 実行
-  voicevox  図解ガイドの読み上げ用 VOICEVOX を起動 (down で停止, status で確認)
   mdopen    Markdown を選んで Dia で開く
   mde       Markdown を mdecho で開き AI へ返信 (試用中, mde FILE も可)
 
@@ -110,6 +109,7 @@ cheat() {
   mkcd DIR  ディレクトリ作成して cd
   port NUM  ポート使用プロセス確認
   brewup    brew 管理ツールを一括更新 (-a で :latest cask も)
+  voicevox  図解ガイドの読み上げ用 VOICEVOX を起動 (down で停止, status で確認)
   cc_interrupt ... 中断証跡 (start|end|open|last|report)
   cheat     このヘルプを表示
 HELP
