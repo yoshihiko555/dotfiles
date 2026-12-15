@@ -7,6 +7,7 @@ MacBook では Ghostty の最初のウィンドウを開くと、ログインシ
 | 変えたいもの | 編集先 |
 |---|---|
 | プレフィックス、キー割り当て、サイドバー、通知音の指定 | [config.toml](config.toml)。キーの説明を変えるときは割り当ての直前のコメントを編集する。 |
+| 操作表のうち、各モードの中で使うキーと Ghostty から送るキー | [docs/CHEATSHEET.md](docs/CHEATSHEET.md)。Ghostty のキーを変えたら [herdr.conf](../ghostty/herdr.conf) と両方を直す。 |
 | ワークスペース選択やペイン移動など、キーから呼ぶ処理 | [bin/](bin/) の各スクリプト。Ghostty 側のキー割り当ては [herdr.conf](../ghostty/herdr.conf)。 |
 | タブ名の自動変更 | [automatic-rename/config.sh](automatic-rename/config.sh)。コマンド実行時にタブ名を更新するフックは [herdr.zsh](../../shell/zsh/herdr.zsh) が読み込む。 |
 | デスクトップ通知と通知音 | バナーは [terminal-notifier/config.env](terminal-notifier/config.env) で設定する。完了・承認待ちの音は herdr 本体が [sounds/](sounds/) の MP3 を鳴らす。 |
