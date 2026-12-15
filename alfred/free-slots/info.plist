@@ -112,11 +112,15 @@ function fmtDur(ms) {
 }
 
 // ---- 引数のパース ----
-// 空          -&gt; 今日から DEFAULT_DAYS 日
-// "14d"       -&gt; 今日から 14 日
-// "9/20"      -&gt; その日だけ（過去日なら翌年）
-// "2026-09-20"-&gt; その日だけ
-// "20"        -&gt; 当月 20 日（過ぎていれば翌月）
+// 空            -&gt; 今日から DEFAULT_DAYS 日
+// "14d"         -&gt; 今日から 14 日
+// "21"          -&gt; 当月 21 日だけ（過ぎていれば翌月）
+// "12/21"       -&gt; その日だけ（過ぎていれば翌年）。"12-21" も同じ
+// "2026-12-21"  -&gt; その日だけ
+// "21 3d"       -&gt; 21 日から 3 日間（d は省略可、日付は上のどの書き方でもよい）
+// "21~23"       -&gt; 21 日から 23 日まで（終わりは始まり以降で最も近いその日）
+// "21~"         -&gt; 21 日から DEFAULT_DAYS 日
+// "?"           -&gt; 入力例の一覧
 // new Date は存在しない日付（9/31 など）を静かに翌月へ繰り上げるため、
 // 組み立てた結果が入力どおりかを確かめる
 function makeDate(y, mo, da) {
@@ -126,46 +130,95 @@ function makeDate(y, mo, da) {
   return d;
 }
 
-function parseQuery(q) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  q = (q || '').trim();
-  if (q === '') return { start: today, days: DEFAULT_DAYS, label: null };
+function addDays(d, n) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
 
-  let m = /^(\d{1,3})\s*d$/i.exec(q);
-  if (m) return { start: today, days: Math.max(1, parseInt(m[1], 10)), label: null };
+// 日本語入力のまま打った全角の数字・記号・空白と「〜」を半角にそろえる
+function normalize(q) {
+  return (q || '')
+    .replace(/[！-～]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/　/g, ' ')
+    .replace(/〜/g, '~')
+    .trim();
+}
 
-  m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/.exec(q);
-  if (m) {
-    const d = makeDate(parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10));
-    if (!d) return { error: '存在しない日付です: ' + q };
-    return { start: d, days: 1, label: q };
-  }
+// 日付 1 つを読む。年や月を省いたときは from 以降で最も近いその日にする。
+// 日付の形でなければ undefined、形は合っていても存在しない日付なら null を返す
+function parseDate(s, from) {
+  let m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/.exec(s);
+  if (m) return makeDate(parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10));
 
-  m = /^(\d{1,2})[-\/](\d{1,2})$/.exec(q);
+  m = /^(\d{1,2})[-\/](\d{1,2})$/.exec(s);
   if (m) {
     const mo = parseInt(m[1], 10), da = parseInt(m[2], 10);
-    let d = makeDate(today.getFullYear(), mo, da);
-    if (!d) return { error: '存在しない日付です: ' + q };
-    if (d &lt; today) d = makeDate(today.getFullYear() + 1, mo, da);
-    if (!d) return { error: '存在しない日付です: ' + q };
-    return { start: d, days: 1, label: q };
+    // 2/29 は最大 4 年先まで進める
+    for (let k = 0; k &lt;= 4; k++) {
+      const d = makeDate(from.getFullYear() + k, mo, da);
+      if (d &amp;&amp; d &gt;= from) return d;
+    }
+    return null;
   }
 
-  m = /^(\d{1,2})$/.exec(q);
+  m = /^(\d{1,2})$/.exec(s);
   if (m) {
     const da = parseInt(m[1], 10);
-    if (da &lt; 1 || da &gt; 31) return { error: '存在しない日付です: ' + q };
     // 当月に無い日（2月の 30 日など）や過ぎた日は、その日が存在する先の月まで進める
     for (let k = 0; k &lt; 13; k++) {
-      const base = new Date(today.getFullYear(), today.getMonth() + k, 1);
+      const base = new Date(from.getFullYear(), from.getMonth() + k, 1);
       const d = makeDate(base.getFullYear(), base.getMonth() + 1, da);
-      if (d &amp;&amp; d &gt;= today) return { start: d, days: 1, label: q };
+      if (d &amp;&amp; d &gt;= from) return d;
     }
-    return { error: '存在しない日付です: ' + q };
+    return null;
+  }
+  return undefined;
+}
+
+function dateError(s, d) {
+  return { error: (d === null ? '存在しない日付です: ' : '日付を解釈できません: ') + s };
+}
+
+function parseQuery(raw) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const q = normalize(raw);
+  if (q === '') return { start: today, days: DEFAULT_DAYS };
+  if (/^(\?|h|help)$/i.test(q)) return { help: true };
+
+  let m = /^(\d{1,3})\s*d$/i.exec(q);
+  if (m) return { start: today, days: Math.max(1, parseInt(m[1], 10)) };
+
+  m = /^(\S+?)\s*~\s*(\S*)$/.exec(q);
+  if (m) {
+    const s = parseDate(m[1], today);
+    if (!s) return dateError(m[1], s);
+    if (m[2] === '') return { start: s, days: DEFAULT_DAYS };
+    const e = parseDate(m[2], s);
+    if (!e) return dateError(m[2], e);
+    if (e &lt; s) return { error: '終わりの日が始まりの日より前です: ' + q };
+    return { start: s, days: Math.round((e - s) / 86400000) + 1 };
   }
 
-  return { error: '日付を解釈できません: ' + q };
+  m = /^(\S+)\s+(\d{1,3})\s*d?$/i.exec(q);
+  if (m) {
+    const s = parseDate(m[1], today);
+    if (!s) return dateError(m[1], s);
+    return { start: s, days: Math.max(1, parseInt(m[2], 10)) };
+  }
+
+  const d = parseDate(q, today);
+  if (!d) return dateError(q, d);
+  return { start: d, days: 1 };
+}
+
+// 表示中の期間。今年以外の日付には年を付ける
+function fmtDayY(d) {
+  return (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '/' : '') + fmtDay(d);
+}
+
+function fmtPeriod(start, days) {
+  if (days === 1) return fmtDayY(start);
+  return fmtDayY(start) + '〜' + fmtDayY(addDays(start, days - 1));
 }
 
 // ---- 埋まっている区間を集める ----
@@ -237,9 +290,60 @@ function item(title, subtitle, arg, valid) {
   return { title: title, subtitle: subtitle, arg: arg === undefined ? '' : arg, valid: valid !== false };
 }
 
+// ---- 入力の案内 ----
+const INFO_ICON = { path: '/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/ToolbarInfo.icns' };
+
+// 案内の行。Enter を押すと autocomplete の文字列が入力欄に入る
+function guide(title, subtitle, autocomplete) {
+  return { title: title, subtitle: subtitle, valid: false, autocomplete: autocomplete, icon: INFO_ICON };
+}
+
+// 入力例は 6 日後を起点にして、いま打つとそのままその期間になる値で見せる
+function examples() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const b = addDays(today, 6);
+  const mo = b.getMonth() + 1, da = b.getDate();
+  return {
+    d: String(da),
+    e: String(addDays(b, 2).getDate()),
+    md: mo + '/' + da,
+    mdHyphen: mo + '-' + da,
+    ymd: b.getFullYear() + '-' + ('0' + mo).slice(-2) + '-' + ('0' + da).slice(-2)
+  };
+}
+
+function hintItem() {
+  const x = examples();
+  return guide(
+    '期間を変える:  ' + x.d + '  ／  ' + x.d + ' 3d  ／  ' + x.d + '~' + x.e + '  ／  14d',
+    'Enter で入力例と意味の一覧（? と打っても開く）',
+    '?'
+  );
+}
+
+function helpItems() {
+  const x = examples();
+  const rows = [
+    [x.d + ' 3d', '開始日から N 日間。d は省略でき、' + x.md + ' 3d のように月を付けてもよい'],
+    [x.d + '~' + x.e, '開始日から終わりの日まで。12/28~1/5 のように月をまたいでもよい'],
+    [x.d + '~', '開始日から ' + DEFAULT_DAYS + ' 日間'],
+    [x.d, 'その日だけ。過ぎた日なら翌月'],
+    [x.md, 'その日だけ。' + x.mdHyphen + ' や ' + x.ymd + ' とも書ける。過ぎた日なら翌年'],
+    ['14d', '今日から N 日間'],
+    ['', '空欄なら今日から ' + DEFAULT_DAYS + ' 日間']
+  ];
+  return rows.map(function (r) {
+    const p = parseQuery(r[0]);
+    const period = fmtPeriod(p.start, p.days) + (p.days &gt; 1 ? '（' + p.days + '日間）' : '');
+    return guide((r[0] === '' ? '（空欄）' : r[0]) + '　→  ' + period, r[1], r[0]);
+  });
+}
+
 function run(argv) {
   const q = parseQuery(argv[0]);
-  if (q.error) return JSON.stringify({ items: [item(q.error, '例: 9/20 / 20 / 2026-09-20 / 14d / 空欄で今日から' + DEFAULT_DAYS + '日', '', false)] });
+  if (q.help) return JSON.stringify({ items: helpItems() });
+  if (q.error) return JSON.stringify({ items: [item(q.error, '下の入力例を選んで Enter を押すと、その書き方が入力される', '', false)].concat(helpItems()) });
 
   const wsMin = hhmmToMin(WORK_START), weMin = hhmmToMin(WORK_END);
   if (wsMin === null || weMin === null || wsMin &gt;= weMin) {
@@ -290,18 +394,21 @@ function run(argv) {
     });
   }
 
+  const period = fmtPeriod(q.start, q.days);
   if (lines.length === 0) {
-    const scope = q.days === 1 ? fmtDay(q.start) : fmtDay(q.start) + ' から ' + q.days + '日間';
-    return JSON.stringify({ items: [item('空き時間はありません', scope + ' / ' + WORK_START + '-' + WORK_END + ' / ' + MIN_SLOT_MIN + '分以上', '', false)] });
+    return JSON.stringify({ items: [
+      item('空き時間はありません（' + period + '）', WORK_START + '-' + WORK_END + ' / ' + MIN_SLOT_MIN + '分以上', '', false),
+      hintItem()
+    ] });
   }
 
   const all = lines.join('\n');
   const head = item(
-    '全部コピー（' + lines.length + '日 / ' + items.length + '枠）',
+    '全部コピー  ' + period + '（空き ' + lines.length + '日 / ' + items.length + '枠）',
     all.replace(/\n/g, '  ｜  '),
     all
   );
-  return JSON.stringify({ items: [head].concat(items) });
+  return JSON.stringify({ items: [head, hintItem()].concat(items) });
 }
 </string>
 				<key>scriptargtype</key>
@@ -309,7 +416,7 @@ function run(argv) {
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
-				<string>空欄=今日から7日 / 9/20・20・2026-09-20=その日 / 14d=今日からN日</string>
+				<string>空欄=今日から7日 / 21=その日 / 21 3d=21日から3日 / 21~23=範囲 / 14d=今日から14日 / ?=入力例</string>
 				<key>title</key>
 				<string>Free Slots</string>
 				<key>type</key>
