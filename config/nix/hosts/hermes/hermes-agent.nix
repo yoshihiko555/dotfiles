@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   dotfilesDir = config.hostSpec.dotfilesDir;
 in
@@ -6,6 +6,9 @@ in
   # Hermes Agent の基盤一式（Phase 3-1b で brew から移行、2026-08-01）。
   # gateway 本体（ai.hermes.gateway）は hermes-agent 側の管理に残しており、
   # ここでは dashboard / LLM / News 配信と gateway が必要とする CLI の橋渡しを宣言する。
+
+  # op（1Password CLI）は unfree ライセンスのため個別に許可する（全面許可はしない）。
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "1password-cli" ];
 
   home-manager.users.agent =
     { config, pkgs, ... }:
@@ -19,6 +22,9 @@ in
         llama-swap
         miniserve
         rclone # Google Drive バックアップ（hermes-managements の ops-runbook 参照）
+        # Hermes の browser_vault がログイン情報を取り出す。Hermes 側は
+        # vault.onepassword.binary_path で /etc/profiles/per-user/agent/bin/op を指す。
+        _1password-cli
       ];
 
       # llama-swap の設定。cmd の llama-server は裸のコマンド名で書き、
@@ -62,6 +68,31 @@ in
           # Hermes 自身の gui.log（10 MiB × 本体 + 5 世代）へ記録する。
           StandardOutPath = "/dev/null";
           StandardErrorPath = "/dev/null";
+        };
+      };
+
+      # Hermes の browser ツールが接続する常駐 Chrome（管理部の browser.cdp_url）。
+      # 9222 は月次の Suica 常駐（monthly-office の suica_host.py）が使うので 9223。
+      # 接続用のポートは Chrome の既定で 127.0.0.1 だけに開く。
+      # 既定プロファイルでは接続用のポートが開かないため、専用の user-data-dir を使う。
+      # ログインはオーナーが VNC でこのブラウザに対して行う。
+      launchd.agents."com.hermes.browser" = {
+        enable = true;
+        config = {
+          Label = "com.hermes.browser";
+          ProgramArguments = [
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+            "--remote-debugging-port=9223"
+            "--user-data-dir=/Users/agent/.hermes/chrome-debug"
+            "--no-first-run"
+            "--no-default-browser-check"
+          ];
+          RunAtLoad = true;
+          KeepAlive = true;
+          ThrottleInterval = 30;
+          ProcessType = "Interactive";
+          StandardOutPath = "/Users/agent/Library/Logs/hermes-browser.log";
+          StandardErrorPath = "/Users/agent/Library/Logs/hermes-browser.err";
         };
       };
 
