@@ -111,7 +111,8 @@
     "turn-receipt@dotfiles": true,
     "lua-lsp@claude-plugins-official": true,
     "md-prompt@nogu66": true,
-    "qa-guide@claude-qamods": true
+    "qa-guide@claude-qamods": true,
+    "pstack@cursor-plugins": true
   },
   "extraKnownMarketplaces": {
     "dotfiles": {
