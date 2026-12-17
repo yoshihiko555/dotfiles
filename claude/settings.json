@@ -1,6 +1,5 @@
 {
   "cleanupPeriodDays": 60,
-  "feedbackDrafts": "off",
   "env": {
     "CLAUDE_CODE_SHELL": "bash",
     "CLAUDE_CODE_SHELL_PREFIX": "/Users/yoshihiko/ghq/github.com/yoshihiko555/dotfiles/scripts/claude-shell-prefix.sh",
@@ -51,7 +50,11 @@
       "SendFeedback"
     ],
     "defaultMode": "auto",
-    "additionalDirectories": ["/tmp/claude-501", "/private/tmp/claude-501", "/Users/yoshihiko/explainers"]
+    "additionalDirectories": [
+      "/tmp/claude-501",
+      "/private/tmp/claude-501",
+      "/Users/yoshihiko/explainers"
+    ]
   },
   "hooks": {
     "SessionStart": [
@@ -135,6 +138,12 @@
         "source": "github",
         "repo": "aieo-product/claude_qamods"
       }
+    },
+    "cursor-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "cursor/plugins"
+      }
     }
   },
   "outputStyle": "Concise",
@@ -160,7 +169,11 @@
       "allowLocalBinding": true
     },
     "filesystem": {
-      "allowWrite": ["~/.gemini", "~/ghq", "~/explainers"]
+      "allowWrite": [
+        "~/.gemini",
+        "~/ghq",
+        "~/explainers"
+      ]
     },
     "enableWeakerNetworkIsolation": true,
     "excludedCommands": [
@@ -173,6 +186,7 @@
       "git:*"
     ]
   },
+  "feedbackDrafts": "off",
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5": {
