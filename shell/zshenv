@@ -21,20 +21,26 @@ fi
 
 # mise (runtime version manager)
 # activate の出力は mise の実体（Nix store のパス）ごとにキャッシュし、設定を変えたら作り直す。
-# 冒頭の PATH 等を戻す行は生成時の環境を埋め込むため、フック定義以降だけを保存する
+# 出力には生成時の PATH を書いた行があるため、mise の状態を消した環境で作り、起動時の PATH を使う形に直す。
+# 直せない形ならキャッシュしない。直し方を変えたらファイル名の v を上げる
 if command -v mise &>/dev/null; then
-  _mise_cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/mise-activate-${${commands[mise]:A:h:h}:t}.zsh
+  _mise_cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/mise-activate-v2-${${commands[mise]:A:h:h}:t}.zsh
   if [[ ! -r $_mise_cache || ~/.config/mise/config.toml -nt $_mise_cache ]]; then
     mkdir -p ${_mise_cache:h}
     rm -f ${_mise_cache:h}/mise-activate-*.zsh(N)
-    mise activate zsh | sed -n '/^autoload -Uz add-zsh-hook$/,$p' >| $_mise_cache.tmp
-    if [[ -s $_mise_cache.tmp ]]; then
+    (unset -m '__MISE_*'; unset MISE_SHELL; mise activate zsh) \
+      | sed -E -e "s|^export __MISE_ORIG_PATH='.*'\$|export __MISE_ORIG_PATH=\"\$PATH\"|" \
+        -e "s|^export PATH='([^:']*):.*'\$|path=(\"\\1\" \$path)|" >| $_mise_cache.tmp
+    if [[ -s $_mise_cache.tmp ]] \
+      && ! grep -E '^export (PATH|__MISE_ORIG_PATH)=' $_mise_cache.tmp \
+      | grep -qvxF 'export __MISE_ORIG_PATH="$PATH"'; then
       mv -f $_mise_cache.tmp $_mise_cache
     else
       rm -f $_mise_cache.tmp
     fi
   fi
-  if [[ -r $_mise_cache ]]; then
+  # 親から mise の状態を受け継いだシェルは、外し直しに mise 自身が要るのでキャッシュを使わない
+  if [[ -r $_mise_cache && -z ${MISE_SHELL-}${__MISE_DIFF-} ]]; then
     source $_mise_cache
   else
     eval "$(mise activate zsh)"
