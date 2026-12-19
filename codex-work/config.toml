@@ -42,3 +42,8 @@ trust_level = "trusted"
 [projects."/Users/yoshihiko/ghq/github-anvil/shuto-takizawa/mnd-works"]
 trust_level = "trusted"
 
+[hooks.state]
+
+[hooks.state."/Users/yoshihiko/.codex-work/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:8d40b7e36f39d71f96c35538c0ff9b50709b7c67e550e3866621ff25e2cb1b1b"
+

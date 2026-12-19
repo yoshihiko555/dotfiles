@@ -76,13 +76,17 @@ in
 
         # 会社アカウント用（ccw / CLAUDE_CONFIG_DIR=~/.claude-work）。
         # statusline.py と claude_message.sh は ~/.claude 非依存のため実体を共有する。
-        # skills は task sync-claude-work-skills が管理するのでここでは触らない。
+        # skills は task sync-claude-work-skills が管理する（rex だけは下で張る）。
         ".claude-work/CLAUDE.md".source = mkLink "claude-work/CLAUDE.md";
         ".claude-work/rules".source = mkLink "claude-work/rules";
         ".claude-work/claude_message.sh".source = mkLink "claude/claude_message.sh";
         ".claude-work/hooks".source = mkLink "claude/hooks";
         ".claude-work/statusline.py".source = mkLink "claude/statusline.py";
         ".claude-work/themes".source = mkLink "claude/themes";
+        # Rex（試用中）の skill。rex skill setup と同じ場所に、repo の 1 つの実体を張る。
+        # ~/.claude/skills/rex は claude/skills 内の symlink、Codex・OpenCode・pi は ~/.agents/skills を読む
+        ".claude-work/skills/rex".source = mkLink "config/rex/agent-skill";
+        ".agents/skills/rex".source = mkLink "config/rex/agent-skill";
 
         ".codex/AGENTS.md".source = mkLink "codex/AGENTS.md";
         ".codex/codex_message.sh".source = mkLink "codex/codex_message.sh";
@@ -95,6 +99,7 @@ in
         # 会社用も設定の正本を dotfiles に置く。skills は task codex-work-init で配線する。
         ".codex-work/config.toml".source = mkLink "codex-work/config.toml";
         ".codex-work/AGENTS.md".source = mkLink "codex/AGENTS.md";
+        ".codex-work/hooks.json".source = mkLink "codex-work/hooks.json";
 
         ".gemini/AGENTS.md".source = mkLink "gemini/AGENTS.md";
         ".gemini/config/mcp_config.json".source = mkLink "gemini/config/mcp_config.json";
