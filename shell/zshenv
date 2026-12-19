@@ -19,6 +19,12 @@ if [[ -f /opt/homebrew/bin/brew && "$PATH:" != /opt/homebrew/bin:/opt/homebrew/s
   export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
 fi
 
+# Rex（試用中）が開いたシェルでは、サーバーと同じ rex CLI を /opt/homebrew/bin/rex より優先する。
+# /etc/zshenv が PATH を作り直して消えるため戻す。mise は有効化時の PATH を基準に並べ直すので mise より前に置く
+if [[ -n ${REX_BIN_DIR-} ]]; then
+  path=("$REX_BIN_DIR" $path)
+fi
+
 # mise (runtime version manager)
 # activate の出力は mise の実体（Nix store のパス）ごとにキャッシュし、設定を変えたら作り直す。
 # 出力には生成時の PATH を書いた行があるため、mise の状態を消した環境で作り、起動時の PATH を使う形に直す。

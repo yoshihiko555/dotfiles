@@ -37,6 +37,9 @@
     "hiddenbar"
     "orbstack"
     "proxy-audio-device"
+    # rex-app: エージェント向けのターミナル（Superlogical）。Ghostty+herdr と併用で試用中
+    # （2026-12-20〜）。見送る場合はこの行と shell/zshenv の REX_BIN_DIR の段を消す。
+    "rex-app"
     "tablepro"
     # terminal-browser: Chromium を Kitty graphics でペインに描くブラウザ。試用中
     # （2026-09-23〜）。herdr 内での描画可否を検証する目的で、宣言が無いと zap で
