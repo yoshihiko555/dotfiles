@@ -45,8 +45,8 @@ in
         "lazygit".source = mkLink "config/lazygit";
         "nix".source = mkLink "config/nix";
         "opencode/opencode.json".source = mkLink "config/opencode/opencode.json";
-        # Rex（試用中）。ファイル単位で張る（config/rex にはエージェント用の skill も同居する）
-        "rex/init.lua".source = mkLink "config/rex/init.lua";
+        # Rex（試用中）。init.lua が require で隣のファイルを読むのでディレクトリごと張る
+        "rex".source = mkLink "config/rex";
         "sheldon".source = mkLink "config/sheldon";
         "wezterm".source = mkLink "config/wezterm";
         "yazi".source = mkLink "config/yazi";
