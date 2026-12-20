@@ -38,7 +38,8 @@
     "orbstack"
     "proxy-audio-device"
     # rex-app: エージェント向けのターミナル（Superlogical）。Ghostty+herdr と併用で試用中
-    # （2026-12-20〜）。見送る場合はこの行と shell/zshenv の REX_BIN_DIR の段を消す。
+    # （2026-12-20〜）。見送る場合はこの行、shell/zshenv の REX_BIN_DIR の段、
+    # dotfiles.nix の rex の行（設定と skill）を消す。
     "rex-app"
     "tablepro"
     # terminal-browser: Chromium を Kitty graphics でペインに描くブラウザ。試用中
