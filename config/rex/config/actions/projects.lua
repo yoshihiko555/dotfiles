@@ -1,5 +1,5 @@
 -- ghq のリポジトリと .worktrees を選んで、そのディレクトリのタブを開く（herdr-sessionizer に当たる）。
--- 同じ名前のタブが今のセッションにあれば、そこへ移る
+-- 同じ名前のタブが今のセッションにあれば、そこへ移る（名前が重なるリポジトリは owner を付けて分ける）
 local util = require("config.util")
 
 local REPO_LIST = os.getenv("HOME") .. "/ghq/github.com/yoshihiko555/dotfiles/scripts/repo-list.sh"
@@ -13,11 +13,16 @@ local function tab_name(kind, label, path)
   return path:match("([^/]+)$")
 end
 
+-- 短い名前が重なるときだけ使う: "host/owner/repo:branch" → "owner/repo/branch"
+local function long_name(label)
+  return ((label:match("^[^/]+/(.+)$") or label):gsub(":", "/"))
+end
+
 rex.action{
   name  = "project_open",
   title = "ghq のリポジトリをタブで開く",
   run   = function()
-    local items, names = {}, {}
+    local items, names, labels, count = {}, {}, {}, {}
     for line in util.sh("bash '" .. REPO_LIST .. "'"):gmatch("[^\n]+") do
       local kind, label, path = line:match("^([^\t]+)\t([^\t]+)\t(.+)$")
       if kind and #items < 2000 then
@@ -27,13 +32,16 @@ rex.action{
           icon   = kind == "worktree" and "branch" or "folder",
           detail = kind == "worktree" and "worktree" or nil,
         })
-        names[path] = tab_name(kind, label, path)
+        local name = tab_name(kind, label, path)
+        names[path], labels[path] = name, label
+        count[name] = (count[name] or 0) + 1
       end
     end
 
     local path = rex.ui.pick{ title = "プロジェクトを開く", items = items }
     if path == nil then return end
     local name = names[path]
+    if count[name] > 1 then name = long_name(labels[path]) end
 
     -- サーバーの active window を変えてもアプリのタブは切り替わらないので、タブの番号で移る
     local view = util.check(rex.session.view{})
