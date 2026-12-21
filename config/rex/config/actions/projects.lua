@@ -1,5 +1,6 @@
--- ghq のリポジトリと .worktrees を選んで、そのディレクトリのタブを開く（herdr-sessionizer に当たる）。
--- 同じ名前のタブが今のセッションにあれば、そこへ移る（名前が重なるリポジトリは owner を付けて分ける）
+-- ghq のリポジトリと .worktrees を選んで、そのディレクトリのセッションを開く（herdr-sessionizer に当たる。
+-- herdr のワークスペースが Rex のセッション）。同じ名前のセッションがあれば、そこへ移る
+-- （名前が重なるリポジトリは owner を付けて分ける。セッションの名前を変えると別物として開く）
 local util = require("config.util")
 
 local REPO_LIST = os.getenv("HOME") .. "/ghq/github.com/yoshihiko555/dotfiles/scripts/repo-list.sh"
@@ -18,9 +19,9 @@ local function long_name(label)
   return ((label:match("^[^/]+/(.+)$") or label):gsub(":", "/"))
 end
 
-rex.action{
+util.action{
   name  = "project_open",
-  title = "ghq のリポジトリをタブで開く",
+  title = "ghq のリポジトリをセッションで開く",
   run   = function()
     local items, names, labels, count = {}, {}, {}, {}
     for line in util.sh("bash '" .. REPO_LIST .. "'"):gmatch("[^\n]+") do
@@ -43,21 +44,21 @@ rex.action{
     local name = names[path]
     if count[name] > 1 then name = long_name(labels[path]) end
 
-    -- サーバーの active window を変えてもアプリのタブは切り替わらないので、タブの番号で移る
-    local view = util.check(rex.session.view{})
-    for i, win in ipairs(view.windows or {}) do
-      if win.label == name then
-        rex.client.queue("client.tab.goto", { index = i })
+    for _, s in ipairs(util.check(rex.call("session.list", {})).sessions or {}) do
+      if s.label == name then
+        rex.client.queue("session.select", { session_id = s.session_id })
         return
       end
     end
 
-    util.check(rex.session.new_window{
-      window_label = name,
-      layout = rex.layout.block{ flavor = util.shell, options = { cwd = path } },
-    })
-    -- アプリは更新の通知を受けてから新しいタブを読み込むので、少し待ってから移る
+    local created = util.check(rex.call("session.create", {
+      label = name,
+      initial_windows = {
+        { layout = rex.layout.block{ flavor = util.shell, options = { cwd = path } } },
+      },
+    }))
+    -- アプリは作成の通知を受けてから新しいセッションを読み込むので、少し待ってから移る
     rex.exec({ "/bin/sleep", "0.3" })
-    rex.client.queue("client.tab.goto", { index = #view.windows + 1 })
+    rex.client.queue("session.select", { session_id = created.session_id })
   end,
 }

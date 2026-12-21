@@ -61,7 +61,7 @@ local LAYOUTS = {
   end,
 }
 
-rex.action{
+util.action{
   name  = "split_layout",
   title = "1 ペインのタブを N 分割する",
   args  = { count = "integer" },
@@ -83,16 +83,11 @@ local PROGRAMS = {
   [4] = { "claude", "codex" },
 }
 
-local SHELLS = { bash = true, zsh = true, fish = true, sh = true, dash = true }
-
 local function shell_only(block_id)
-  local p = util.check(rex.block.call(util.terminal, "process", { block_id = block_id }))
-  local fg = p.foreground
-  local name = fg and (fg.name or ""):match("([^/]+)$")
-  return name ~= nil and SHELLS[name:gsub("^%-", "")] == true
+  return util.is_shell(util.foreground_name(block_id))
 end
 
-rex.action{
+util.action{
   name  = "init_panes",
   title = "ペイン数に応じて nvim / claude / codex を起動する",
   run   = function(ctx)

@@ -1,7 +1,7 @@
 -- クリップボードの URL を開く（コピーモードで yank したあとに使う）
 local util = require("config.util")
 
-rex.action{
+util.action{
   name  = "open_clipboard_url",
   title = "クリップボードの URL を開く",
   run   = function()

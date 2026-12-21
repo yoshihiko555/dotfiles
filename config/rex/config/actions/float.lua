@@ -2,7 +2,7 @@
 local util = require("config.util")
 
 local function float(name, title, command, size)
-  rex.action{
+  util.action{
     name  = name,
     title = title,
     run   = function(ctx)
