@@ -29,8 +29,8 @@ Notion だけなら `task plugin-sync -- notion`、全対象なら `task plugin-
   現在の共通定義では手動管理の対象はない。
 - `note`: 選定上の補足。`description` とあわせて人が読むための情報。
 
-claude-mem を Codex でも使うと決めたら、Codex の `mode` を `candidate` から
-`sync` に変更し、`task plugin-diff -- claude-mem` で確認する。
+claude-mem は Claude Code 側だけを同期する。Codex 側はローカルのマーケットプレイスを
+参照するため、[Codex の手順](../../codex/README.md) で管理する。
 対象の追加時は両 CLI の配布物・ID を確認する。ID を名前から推測して登録しない。
 
 ## 同期と設定の関係

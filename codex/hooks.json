@@ -9,6 +9,106 @@
             "type": "command"
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/yoshihiko/.local/bin/claude-mem' hook codex context",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/yoshihiko/.local/bin/claude-mem' hook codex session-init",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$|^mcp__.+__((read|view|cat)(_file|_files)?|read_text_file|read_multiple_files)$|^Grep$|^Glob$|^memory_search$|^memory$|^mcp__.+__memory_search$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/yoshihiko/.local/bin/claude-mem' hook codex file-context",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/yoshihiko/.local/bin/claude-mem' hook codex observation",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/yoshihiko/.local/bin/claude-mem' hook codex summarize",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/yoshihiko/.local/bin/claude-mem' hook codex post-compact",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/yoshihiko/.local/bin/claude-mem' hook codex subagent-context",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/yoshihiko/.local/bin/claude-mem' hook codex subagent-stop",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/yoshihiko/.local/bin/claude-mem' hook codex session-end",
+            "timeout": 1
+          }
+        ]
       }
     ]
   }

@@ -33,18 +33,12 @@
       }
     },
     "claude-mem": {
-      "description": "セッション間メモリ。両 CLI のマニフェストがあるが、Codex のフック導入は任意。",
+      "description": "セッション間メモリ。Codex は Claude Code のローカル配布物を参照する。",
       "clients": {
         "claude": {
           "id": "claude-mem@thedotmack",
           "mode": "sync",
           "marketplace": "thedotmack/claude-mem"
-        },
-        "codex": {
-          "id": "claude-mem@claude-mem-local",
-          "mode": "candidate",
-          "marketplace": "thedotmack/claude-mem",
-          "note": "Codex 用フックとワーカーの導入を伴う。採用する場合だけ mode を sync に変更する。"
         }
       }
     }

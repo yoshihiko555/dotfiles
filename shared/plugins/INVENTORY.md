@@ -13,7 +13,7 @@
 | Claude Code | `notion@claude-plugins-official` | 共通同期 | 有効 |
 | Codex | `notion@openai-curated-remote` | 共通同期 | 有効 |
 | Claude Code | `claude-mem@thedotmack` | 共通同期 | 有効 |
-| Codex | `claude-mem@claude-mem-local` | 候補（フック・ワーカーの採用時に再検討） | 導入一覧に登録なし |
+| Codex | `claude-mem@claude-mem-local` | [ローカル配布・個別管理](../../codex/README.md) | 有効（2026-12-22） |
 
 ## Claude Code 個別管理
 

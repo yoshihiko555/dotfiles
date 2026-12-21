@@ -175,6 +175,13 @@ screen_reader_detection_done = true
 gpt-6-astra = 4
 "gpt-6.1-sol" = 4
 
+[marketplaces.claude-mem-local]
+source_type = "local"
+source = "/Users/yoshihiko/.claude/plugins/marketplaces/thedotmack"
+
+[plugins."claude-mem@claude-mem-local"]
+enabled = true
+
 [marketplaces.openai-bundled]
 last_updated = "2026-08-01T03:18:01Z"
 source_type = "local"

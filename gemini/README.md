@@ -6,6 +6,13 @@ MacBook では作業したいリポジトリに移動して `agy` を起動す�
 agy -p "git status --short で作業ツリーの状態を確認してください" --sandbox
 ```
 
+## claude-mem
+
+個人用の `~/.gemini/config/plugins/claude-mem/` に記録用フックと検索用 MCP をまとめて配置する。
+`agy plugin list` で有効化を確認し、起動中の agy は再起動する。検索は対話モードで許可する。
+共通の `mcp_config.json` に同じサーバーを重複登録しない。
+記録元は `antigravity-cli`。[記録件数の確認方法](../config/opencode/README.md) を参照。
+
 ## 設定の変更先
 
 `agy` は `~/.gemini/` 配下を読む。以下は dotfiles 側の編集先と MacBook への反映方法。

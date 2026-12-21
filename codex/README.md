@@ -7,6 +7,26 @@
 
 会社用は専用の設定とログインを使う。初回の `task codex-work-init`、認証、スキルの同期は [会社アカウントの手順](../codex-work/README.md) を参照。
 
+## 個人用 claude-mem
+
+Claude Code 側の worker と `~/.local/bin/claude-mem` を使う。検索用プラグインの配布元は
+`~/.claude/plugins/marketplaces/thedotmack`。登録は [config.toml](config.toml)、
+記録用のフックは [hooks.json](hooks.json) にある。いずれも Home Manager のリンクで反映する。
+
+新規端末でリンクを作成した後、プラグインのキャッシュがなければ一時領域で生成してコピーする。
+
+```sh
+tmp=$(mktemp -d) &&
+  CODEX_HOME="$tmp" codex plugin marketplace add "$HOME/.claude/plugins/marketplaces/thedotmack" &&
+  CODEX_HOME="$tmp" codex plugin add claude-mem@claude-mem-local &&
+  mkdir -p "$HOME/.codex/plugins/cache" &&
+  test ! -e "$HOME/.codex/plugins/cache/claude-mem-local" &&
+  cp -R "$tmp/plugins/cache/claude-mem-local" "$HOME/.codex/plugins/cache/"
+```
+
+対話版の `/hooks` で claude-mem のコマンドを確認・承認し、新しい会話を開始する。
+`codex exec` は未承認のフックを実行しない。検索が使えても自動記録は別途確認する。
+
 ## 個人用の設定を変えるとき
 
 MacBook では Home Manager が個人用の設定ファイルやディレクトリを `~/.codex/` にリンクする。[MacBook のリンク設定](../config/nix/hosts/macbook/dotfiles.nix)
