@@ -1,0 +1,55 @@
+-- ghq のリポジトリと .worktrees を選んで、そのディレクトリのタブを開く（herdr-sessionizer に当たる）。
+-- 同じ名前のタブが今のセッションにあれば、そこへ移る
+local util = require("config.util")
+
+local REPO_LIST = os.getenv("HOME") .. "/ghq/github.com/yoshihiko555/dotfiles/scripts/repo-list.sh"
+
+local function tab_name(kind, label, path)
+  if kind == "worktree" then
+    -- "owner/repo:branch" → "repo/branch"
+    local repo, branch = label:match("([^/]+):([^/]+)$")
+    if repo then return repo .. "/" .. branch end
+  end
+  return path:match("([^/]+)$")
+end
+
+rex.action{
+  name  = "project_open",
+  title = "ghq のリポジトリをタブで開く",
+  run   = function()
+    local items, names = {}, {}
+    for line in util.sh("bash '" .. REPO_LIST .. "'"):gmatch("[^\n]+") do
+      local kind, label, path = line:match("^([^\t]+)\t([^\t]+)\t(.+)$")
+      if kind and #items < 2000 then
+        table.insert(items, {
+          id     = path,
+          title  = label,
+          icon   = kind == "worktree" and "branch" or "folder",
+          detail = kind == "worktree" and "worktree" or nil,
+        })
+        names[path] = tab_name(kind, label, path)
+      end
+    end
+
+    local path = rex.ui.pick{ title = "プロジェクトを開く", items = items }
+    if path == nil then return end
+    local name = names[path]
+
+    -- サーバーの active window を変えてもアプリのタブは切り替わらないので、タブの番号で移る
+    local view = util.check(rex.session.view{})
+    for i, win in ipairs(view.windows or {}) do
+      if win.label == name then
+        rex.client.queue("client.tab.goto", { index = i })
+        return
+      end
+    end
+
+    util.check(rex.session.new_window{
+      window_label = name,
+      layout = rex.layout.block{ flavor = util.shell, options = { cwd = path } },
+    })
+    -- アプリは更新の通知を受けてから新しいタブを読み込むので、少し待ってから移る
+    rex.exec({ "/bin/sleep", "0.3" })
+    rex.client.queue("client.tab.goto", { index = #view.windows + 1 })
+  end,
+}
