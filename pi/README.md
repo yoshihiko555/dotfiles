@@ -2,6 +2,29 @@
 
 MacBook では作業したいリポジトリで `pi` を起動する。ユーザー設定の配置先は `~/.pi/agent/`。拡張本体とその権限ルール（`config/gate.json`）は [pi-harness](https://github.com/yoshihiko555/pi-harness) で管理する。
 
+## claude-mem で作業を記録する
+
+MacBook では Claude Code と同じ worker を使う。pi 1.10.0 と claude-mem 17.16.1 で記録と要約を確認した。
+検索は拡張の `mem_search` → `mem_timeline` → `mem_get_observations` を使う。MCP の追加登録は不要。
+pi-harness が未分類のツールに確認を求める場合、対話モードで内容を確認する。`pi -p` では確認できず検索が止まる。
+
+新しい MacBook では、次の2つの版が一致することを確認してから、配布物を空の拡張ディレクトリに配置する。
+既存の拡張は上書きしない。配置後は pi を再起動する。
+
+```sh
+root="$HOME/.claude/plugins/marketplaces/thedotmack"
+curl -fsS http://localhost:37777/api/version
+jq -r .version "$root/package.json"
+```
+
+```sh
+dest="$HOME/.pi/agent/extensions/claude-mem"
+mkdir -p "$HOME/.pi/agent/extensions" &&
+  mkdir "$dest" &&
+  cp "$root"/dist/pi-extension/{index.js,*.txt,TYPEBOX-PROVENANCE.json} "$dest/" &&
+  printf '%s\n' '{"name":"@claude-mem/pi","private":true,"type":"module"}' > "$dest/package.json"
+```
+
 ## 設定の編集先
 
 | 変えたいもの | dotfiles の編集先 | 反映方法 |
