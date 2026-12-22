@@ -97,9 +97,6 @@ alt-up = 'fullscreen'
 # a = accordion。Karabiner が横取りする b/f/h/n/p/q/space を避けた選択。
 ctrl-alt-a = 'layout accordion tiles'
 
-# 一番外側の分割の向きを左右 ⇄ 上下で切り替える（トグル）
-# 3 枚から左の 1 枚を閉じると上下分割で残るため、左右に戻す用途。s = split。
-# --root により、フォーカス位置によらずワークスペース全体の向きが変わる。
 ctrl-alt-s = 'layout --root horizontal vertical'
 
 # レイアウトプリセットのキー（ctrl-shift-1 = default.sh / ctrl-shift-2 = dev.sh）は
