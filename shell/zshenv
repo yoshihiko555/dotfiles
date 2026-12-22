@@ -1,6 +1,4 @@
-# ============================================
 # Zsh Environment (loaded for all shells)
-# ============================================
 
 # dotfiles リポジトリの場所（各 zsh 設定から参照する）
 export DOTFILES="${DOTFILES:-$HOME/ghq/github.com/yoshihiko555/dotfiles}"
@@ -19,7 +17,7 @@ if [[ -f /opt/homebrew/bin/brew && "$PATH:" != /opt/homebrew/bin:/opt/homebrew/s
   export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
 fi
 
-# Rex（試用中）が開いたシェルでは、サーバーと同じ rex CLI を /opt/homebrew/bin/rex より優先する。
+# Rex が開いたシェルでは、サーバーと同じ rex CLI を /opt/homebrew/bin/rex より優先する。
 # /etc/zshenv が PATH を作り直して消えるため戻す。mise は有効化時の PATH を基準に並べ直すので mise より前に置く
 if [[ -n ${REX_BIN_DIR-} ]]; then
   path=("$REX_BIN_DIR" $path)
@@ -70,7 +68,5 @@ typeset -U path PATH
 path=("$HOME/.local/bin" $path)
 
 # fpath の重複排除。nix の /etc/zshenv がプロファイル階層ごとに同じ
-# ディレクトリを積み上げるため（実測 43 件中ユニーク 21 件）、
-# compinit がダンプを毎回「古い」と判定してフルリビルドしていた
-# （zsh 対話起動 1.5s → 0.25s）。
+# ディレクトリを積み上げ、そのままだと compinit がダンプを毎回「古い」と判定してフルリビルドする。
 typeset -U fpath

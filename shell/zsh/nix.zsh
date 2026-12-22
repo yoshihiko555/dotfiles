@@ -1,21 +1,14 @@
-# ============================================
 # Nix / nix-darwin
-# ============================================
-# flake は dotfiles 配下、ホスト定義は hermes / macbook（Phase 3-2 で MBP 追加）。
+# flake は dotfiles 配下、ホスト定義は hermes / macbook。
 # hermes の dotfiles は ghq root が標準と違うため、リモート用は固定パスで持つ。
 
 NIX_FLAKE="$DOTFILES/config/nix"
 NIX_HERMES_DOTFILES="/Users/agent/hermes-workspace/ghq/github.com/yoshihiko555/dotfiles"
 
-# --------------------------------------------
 # 更新（OS 共通）
-# --------------------------------------------
 # flake input（nixpkgs / takt 等）のピンを進める。実行後は nxbd で差分確認 → nxs
 #
-# flake.nix は repo 直下ではなく config/nix 配下にあるため、cwd に依存する形
-# （素の `nix flake update`）は repo ルートや任意のディレクトリから叩くと
-#   error: path "..." is not part of a flake
-# で落ちる。--flake で対象を明示して cwd 非依存にしている。
+# flake.nix は repo 直下ではなく config/nix 配下にあるため、--flake で対象を明示して cwd 非依存にしている。
 #
 # 引数は「更新する input 名」として nix にそのまま渡す（Nix 2.19 以降の仕様。
 # 位置引数は flake のパスではなく input 名である点に注意）:
@@ -64,9 +57,7 @@ nxu() {
   fi
 }
 
-# --------------------------------------------
 # WSL2 / Linux（standalone home-manager）
-# --------------------------------------------
 # WSL は nix-darwin ではなく standalone home-manager（flake の
 # homeConfigurations.wsl）。darwin-rebuild が存在しないため、この分岐では
 # nx* 系を home-manager CLI ベースで定義し、以降の darwin 用定義
@@ -83,7 +74,6 @@ if [ "$(uname -s)" = "Linux" ]; then
   #（初回 bootstrap の .zshrc 衝突対策。darwin 側の backupFileExtension に相当）。
   alias nxs='home-manager switch -b backup --flake "$NIX_FLAKE#wsl"'
 
-  # 世代一覧。darwin の nxg（darwin-rebuild --list-generations）に相当。
   alias nxg='home-manager generations'
 
   # nxu は OS 非依存のため、この分岐より前で共通定義している
@@ -92,8 +82,7 @@ if [ "$(uname -s)" = "Linux" ]; then
 fi
 
 # nx* 系の対象ホストをユーザー名で自動判定する。
-# hermes はリポジトリ所有者が agent ユーザーという設計（Phase 3-1）のため、
-# ホスト名より whoami の方が判定として安定する
+# hermes はリポジトリ所有者が agent ユーザーのため、ホスト名より whoami の方が判定として安定する
 if [ "$(whoami)" = "agent" ]; then
   NIX_HOST="hermes"
 else
@@ -104,9 +93,7 @@ fi
 # repo を汚さないよう専用ディレクトリで実行する
 NIX_BUILD_DIR="/tmp/nix-build-hermes"
 
-# --------------------------------------------
-# ローカル（hermes 上で実行する）
-# --------------------------------------------
+# ローカル（実行中のホストが対象）
 # 適用せずビルドのみ。sudo 不要なので安全に構文・依存を検証できる
 nxb() {
   mkdir -p "$NIX_BUILD_DIR" \
@@ -129,9 +116,7 @@ alias nxs='sudo darwin-rebuild switch --flake "$NIX_FLAKE#$NIX_HOST"'
 alias nxg='sudo darwin-rebuild --list-generations'
 alias nxrb='sudo darwin-rebuild switch --rollback'
 
-# --------------------------------------------
 # Homebrew（nix-darwin 管理下だがバージョン更新は別系統）
-# --------------------------------------------
 # darwin/homebrew.nix の onActivation.upgrade は既定の false のままなので、
 # nxs（switch）で反映されるのは宣言の「追加・削除」だけで、既に入っている
 # formula / cask のバージョンは上がらない。更新はこのコマンドで行う。
@@ -139,7 +124,7 @@ alias nxrb='sudo darwin-rebuild switch --rollback'
 # nix 側と違い brew は build → diff → 適用に分けられず upgrade がそのまま
 # 適用になるため、先に brew outdated で対象を見せて確認を取る。
 #
-# 注意: 自動更新を持つ cask（claude-code@latest, wezterm@nightly 等）は
+# 注意: 自動更新を持つ cask（ghostty, zed 等）と :latest の cask（wezterm@nightly 等）は
 # 既定でスキップされる。強制したい場合のみ `brew upgrade --greedy` を手で叩く
 # （アプリ側の自動更新と競合しうるので既定には入れない）。
 bxu() {
@@ -166,9 +151,7 @@ bxu() {
   esac
 }
 
-# --------------------------------------------
 # hermes リモート（MBP から実行する）
-# --------------------------------------------
 # SSH 先は AGENTS.md の規約に従う:
 #   macmini-agent … 通常作業（macmini-hermes は常駐トンネルとポートが競合するため使わない）
 #   macmini-admin … sudo が要る操作のみ

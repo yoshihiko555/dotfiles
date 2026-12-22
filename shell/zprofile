@@ -1,6 +1,4 @@
-# ============================================
 # Zsh Profile (loaded for login shells only)
-# ============================================
 # Note: brew shellenv is set in .zshenv
 
 # Ensure Nix is available in login shells as well as interactive shells.

@@ -21,7 +21,6 @@ awake() {
       fi
       args=(-i)
       [[ -n "$hours" ]] && args+=(-t "$(( hours * 3600 ))")
-      # 既存のタイマーは解除して、新しい指定で開始する。
       if /bin/launchctl list "$label" >/dev/null 2>&1; then
         /bin/launchctl remove "$label" || return 1
       fi

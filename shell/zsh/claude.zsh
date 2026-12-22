@@ -1,6 +1,4 @@
-# ============================================
 # Claude Code account switching
-# ============================================
 
 # 通常の `cc` / `claude` は個人アカウントのまま使う。
 # 会社アカウントは `ccw` で、Git 管理外の ~/.claude-work を使う。
@@ -65,9 +63,7 @@ cswap-relogin() {
   return $rc
 }
 
-# ============================================
 # Claude Code profile（用途別の設定を重ねる）
-# ============================================
 
 # claude/profiles/<name>/ の settings.json を --settings、prompt.md を
 # --append-system-prompt-file で重ねて起動する。ログイン・履歴・MCP 登録は共有する。
@@ -103,12 +99,9 @@ ccp() {
   CLAUDE_PROFILE="$name" command claude "${args[@]}" "$@"
 }
 
-# ============================================
 # subagent 委譲モード (ccf / ccx -f 共通)
-# ============================================
 
-# タスク実行を subagent に委譲させるモード。ccf と ccx -f で同じ設定を使うため、
-# alias ではなくここに一元化している。
+# タスク実行を subagent に委譲させるモード。ccf と ccx -f で同じ設定を使う。
 CLAUDE_DELEGATE_SUBAGENT_MODEL="${CLAUDE_DELEGATE_SUBAGENT_MODEL:-claude-sonnet-5-5}"
 CLAUDE_DELEGATE_PROMPT="基本的にタスクや作業の実行は、適切な粒度でsubagentsに実行手順が明確な指示を与えて委譲すること。あなたは全体進行の俯瞰と立案を行う。自己判断による例外は認める"
 
@@ -117,19 +110,13 @@ ccf() {
   command claude --append-system-prompt "$CLAUDE_DELEGATE_PROMPT" "$@"
 }
 
-# ============================================
 # Claude Code × Codex (GPT-6) / OpenCode Go via CLIProxyAPI
-# ============================================
 
-# Claude Code のハーネスを CLIProxyAPI (localhost:8317) に向ける切替式 (ルートB-2)。
+# Claude Code のハーネスを CLIProxyAPI (localhost:8317) に向ける切替式。
 # 起動直後は普段の Claude のまま。`/model gpt-6.1-sol-claude` で Codex 側 (ChatGPT 有料プランの
 # Codex 枠) に切り替え、`/model` で Claude に戻せる。
-# 前提:
-#   brew install cliproxyapi
-#   cliproxyapi --codex-login          # ChatGPT OAuth (初回のみ)
-#   cliproxyapi --claude-login         # Claude OAuth (初回のみ、Claude モデル中継用)
-#   brew services start cliproxyapi    # launchd 常駐
-# API キーは cliproxyapi.conf の api-keys から実行時に読む (dotfiles に秘匿値を置かない)。
+# 初回設定は shared/cliproxyapi/README.md。
+# API キーは cliproxyapi.conf の access.api-keys から実行時に読む (dotfiles に秘匿値を置かない)。
 export CLIPROXY_CONF="${CLIPROXY_CONF:-${HOMEBREW_PREFIX:-/opt/homebrew}/etc/cliproxyapi.conf}"
 export CLIPROXY_URL="${CLIPROXY_URL:-http://127.0.0.1:8317}"
 
@@ -138,8 +125,7 @@ export CLIPROXY_URL="${CLIPROXY_URL:-http://127.0.0.1:8317}"
 # ([1m] の 1M コンテキストはプロキシ経由では使えない)
 CLIPROXY_DEFAULT_MODEL="${CLIPROXY_DEFAULT_MODEL:-claude-opus-5-5}"
 
-# ccx -f の subagent モデル。OpenCode Go のオープンモデルを subagent に振る試行
-# (2026-10-11〜)。プロキシに alias が無い環境では ccf と同じ
+# ccx -f の subagent モデル。プロキシに alias が無い環境では ccf と同じ
 # CLAUDE_DELEGATE_SUBAGENT_MODEL へ自動で戻す。
 CLIPROXY_DELEGATE_SUBAGENT_MODEL="${CLIPROXY_DELEGATE_SUBAGENT_MODEL:-kimi-k3-claude}"
 
@@ -185,16 +171,13 @@ ccx() {
     extra_env=(CLAUDE_CODE_SUBAGENT_MODEL="$sub")
     extra_args=(--append-system-prompt "$CLAUDE_DELEGATE_PROMPT")
   fi
-  # 呼び出し側が --model を渡していなければ既定モデルを補う。
   # --model はセッション内の一時指定なので settings.json を汚さない。
   if [[ " $* " != *" --model "* ]]; then
     extra_args+=(--model "$CLIPROXY_DEFAULT_MODEL")
   fi
 
-  # /model ピッカーは gateway model discovery で claude/anthropic を含む ID だけ自動追加される。
-  # GPT 系は cliproxyapi.conf の oauth.model-alias で gpt-*-claude に fork 公開、
-  # OpenCode Go の一部は provider 側 alias で *-claude にしてあるため、
-  # Claude 系 (fable/opus/sonnet/haiku) と GPT 6.x、Go (kimi-k3 / glm-5.3) が並ぶ。
+  # /model ピッカーは gateway model discovery で claude/anthropic を含む ID だけ自動追加される
+  # (別名は shared/cliproxyapi/ の conf.tmpl と opencode-go.tmpl で付ける)。
   #
   # 注意: ピッカーで選んだモデルは共有の ~/.claude/settings.json に永続化される。
   # プロキシ専用の ID (*-claude / claude-cosmo-*) のまま終了すると、

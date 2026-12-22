@@ -2,7 +2,6 @@
 # config/sheldon/plugins.toml が zsh-abbr の後に遅延で読み込む。zshrc からは読まない。
 # --session で宣言し、~/.config/zsh-abbr/user-abbreviations には書かせない（このファイルを正本にする）。
 # aliases.zsh の同名の alias は残す。zsh-abbr を読み込む前の一瞬と、プラグインを外したときの退路になる。
-# 2026-11-21 から 2 週間試す（digital-garden の terminal-life-toolkit の D-01）。
 
 (($+functions[abbr])) || return 0
 

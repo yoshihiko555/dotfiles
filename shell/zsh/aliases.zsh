@@ -1,10 +1,5 @@
-# ============================================
-# Aliases
-# ============================================
 
-# --------------------------------------------
 # General
-# --------------------------------------------
 # ファイル操作
 alias ls='ls -G'
 alias ll='ls -lah'
@@ -19,9 +14,7 @@ alias rm='rm -i'
 alias cp='cp -i'
 alias mv='mv -i'
 
-# --------------------------------------------
 # Git
-# --------------------------------------------
 alias g='git'
 alias gs='git status'
 alias ga='git add'
@@ -34,23 +27,17 @@ alias gco='git checkout'
 alias gsw='git switch'
 alias lg='lazygit'
 
-# --------------------------------------------
 # Docker
-# --------------------------------------------
 alias d='docker'
 alias dc='docker compose'
 alias dps='docker ps'
 alias dpsa='docker ps -a'
 alias conin='docker container exec -it'
 
-# --------------------------------------------
 # Kubernetes
-# --------------------------------------------
 alias k='kubectl'
 
-# --------------------------------------------
 # Development
-# --------------------------------------------
 # Wails
 alias wails='go run github.com/wailsapp/wails/v2/cmd/wails@latest'
 alias wails3='go run github.com/wailsapp/wails/v3/cmd/wails3@latest'

@@ -1,6 +1,3 @@
-# ============================================
-# Docker Functions
-# ============================================
 
 # fzf + docker コンテナに入る
 dex() {
@@ -9,7 +6,6 @@ dex() {
   [[ -n "$cid" ]] && docker exec -it "$cid" /bin/sh
 }
 
-# docker compose 用ファイル候補を列挙
 _dcf_list_compose_files() {
   local root="$1"
 

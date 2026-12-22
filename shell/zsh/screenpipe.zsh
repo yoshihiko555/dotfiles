@@ -1,6 +1,4 @@
-# ============================================
 # screenpipe の一時停止 / 再開
-# ============================================
 
 # screenpipe は launchd の user agent (KeepAlive=true) として常駐しているため、
 # プロセスを kill しても即座に再起動される。一時停止は agent 自体を
@@ -10,7 +8,6 @@
 SP_LABEL="com.screenpipe.agent"
 SP_PLIST="$HOME/Library/LaunchAgents/$SP_LABEL.plist"
 
-# agent がロード済みかどうか
 _sp_loaded() {
   launchctl print "gui/$(id -u)/$SP_LABEL" >/dev/null 2>&1
 }
@@ -52,7 +49,6 @@ spoff() {
   echo "screenpipe: 停止した (spon で再開)"
 }
 
-# 停止中の agent を再開する
 spon() {
   if _sp_loaded; then
     echo "screenpipe: すでに稼働中"
@@ -72,7 +68,6 @@ spon() {
   echo "screenpipe: 再開した"
 }
 
-# 稼働状態を表示する
 sps() {
   if _sp_loaded; then
     local pid

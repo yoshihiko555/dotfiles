@@ -1,8 +1,5 @@
-# ============================================
 # Claude Code Interruption Evidence Logger
-# ============================================
 
-# 対話シェルだけで定義したい場合（推奨）
 [[ -o interactive ]] || return
 
 # help.zsh を読まずに単独で読み込まれたときは色なしで出す
@@ -33,7 +30,6 @@ _cc_take_usage_screenshot() {
   read -r _
 
   if command -v screencapture >/dev/null 2>&1; then
-    # -w: クリックしたウィンドウを撮影（macOS）
     screencapture -w "${out}"
   else
     echo "ERROR: screencapture が見つかりません（macOS以外では別実装が必要）"
@@ -151,7 +147,6 @@ PY
       ;;
 
     open)
-      # 証跡フォルダを開く（macOS）
       command -v open >/dev/null 2>&1 && open "${CC_EVIDENCE_DIR}"
       echo "${CC_EVIDENCE_DIR}"
       ;;

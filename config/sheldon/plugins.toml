@@ -21,7 +21,6 @@ zsh-defer -dmp -c 'compinit -i
   unset _deferred_compdefs'
 '''
 
-# 補完の挙動
 [plugins.completion-style]
 inline = '''
 # 小文字で打つと大文字にも当たる（大文字で打ったときは大文字だけ）
@@ -38,7 +37,6 @@ zstyle ':completion:*:git-checkout:*' sort false
 github = "Aloxaf/fzf-tab"
 apply = ["defer"]
 
-# fzf-tab UI カスタマイズ（tmux popup）
 [plugins.fzf-tab-config]
 inline = '''
 zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup

@@ -1,6 +1,3 @@
-# ============================================
-# General Functions
-# ============================================
 
 # lazygit は起動時だけ ~/.config を設定ディレクトリとして使う
 lazygit() {
@@ -25,7 +22,6 @@ y() {
 # help.zsh を読まずに単独で読み込まれたときは色なしで出す
 (( $+functions[_help_print] )) || _help_print() { command cat }
 
-# カスタムコマンド一覧を表示
 cheat() {
   _help_print <<'HELP'
 ── General ─────────────────────────────────
@@ -164,12 +160,10 @@ mde() {
   npx -y mdecho@1.0.5 -f "$file" "$@"
 }
 
-# ディレクトリ作成してcd
 mkcd() {
   mkdir -p "$1" && cd "$1"
 }
 
-# ポート使用プロセス確認
 port() {
   if [[ -z "$1" ]]; then
     echo "Usage: port <port_number>"
@@ -193,7 +187,6 @@ fb() {
   [[ -n "$branch" ]] && git switch "$branch" 2>/dev/null || git switch -c "$branch"
 }
 
-# fzf + プロセスキル
 fkill() {
   local pid
   pid=$(ps aux | sed 1d | fzf -m | awk '{print $2}')
@@ -234,7 +227,6 @@ brewup() {
     echo "✅ 最新でないツールはありません"
   fi
 
-  # version :latest の cask（brew がバージョン比較不可＝常に再取得）
   local latest_casks
   latest_casks=$(brew list --cask --versions 2>/dev/null | awk '$2=="latest"{print $1}')
   if [[ -n "$latest_casks" ]]; then
@@ -250,7 +242,6 @@ brewup() {
   echo "🧹 brew cleanup ..."
   brew cleanup -q
 
-  # 主要 CLI agent の現在バージョン
   echo "—— CLI agent ——"
   command -v claude >/dev/null 2>&1 && printf "  claude  %s\n" "$(claude --version 2>/dev/null)"
   command -v codex  >/dev/null 2>&1 && printf "  codex   %s\n" "$(codex --version 2>/dev/null)"
