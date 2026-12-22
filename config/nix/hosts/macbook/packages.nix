@@ -84,11 +84,7 @@ in
       antigravity-cli # agy
       golangci-lint
       google-clasp
-      # uv tool から移行。nixpkgs の mcp が 2.x になり mcp<2 の制約で落ちるため mcp_1 で組む。
-      # 同じ修正が nixpkgs master に入っている（2026-10-25）。unstable に届いたら override を外す
-      (mcp-proxy.override {
-        python3Packages = python3Packages.overrideScope (final: prev: { mcp = final.mcp_1; });
-      })
+      mcp-proxy
       sandbox-runtime # @anthropic-ai/sandbox-runtime
     ])
     ++ [
