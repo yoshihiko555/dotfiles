@@ -26,7 +26,7 @@
 - `config.yaml` に `provider` / `model` / `provider_routing` を書くと、`runtime.yaml` と衝突して
   `Mixed provider configuration detected` で agent を起動する前に止まります。
 - `targets.tags` に書けるのはビルトインワークフローが実際に付けている tag だけです
-  （0.75.0 では 11 種。一覧は `runtime.yaml` のコメントにあります。`policy:` や `knowledge:` の値は
+  （0.82.0 では 11 種。一覧は `runtime.yaml` のコメントにあります。`policy:` や `knowledge:` の値は
   tag ではないため空振りします）。
 - 1 つの step が複数の tag を持つことがあり（例: `write_tests` は `coding` + `test-planning`）、
   同じ優先度で別の profile に当たると fail-fast します。組み合わせで現れる tag は同じ profile に揃えます。
@@ -46,16 +46,16 @@
 - キーは完全一致のみ（ワイルドカード無し）。`<workflow>/<step>` 形式での限定も可能です。
 - `personas` は `tags` より弱いため、tag `review` の割り当てがある状態で
   `personas.ai-antipattern-reviewer` を書いても効きません。
-- 0.75.0 の ja ビルトインに存在する step 名は次の 6 つです。指定しているのは `ai-antipattern-review-2nd` だけです。
+- 0.82.0 の ja ビルトインに存在する step 名は次の 6 つです。指定しているのは `ai-antipattern-review-2nd` だけです。
 
   | step 名 | tag | 使っているワークフロー | 振り先 |
   |---|---|---|---|
-  | `ai-antipattern-review-2nd` | `review` | mini-core / review-takt-default / terraform | OpenCode |
-  | `ai-antipattern-review` | `review` | default / maintenance / review / review-fix / takt-default 系 | Claude |
+  | `ai-antipattern-review-2nd` | `review` | mini-core / review-takt-default / terraform / 共通 step（`peer-review-reviewers`） | OpenCode |
+  | `ai-antipattern-review` | `review` | 共通 step（`development-ai-antipattern-reviewer`。development-review / takt-development-review から使う） | Claude |
   | `ai-antipattern-review-1st` | `review` | 共通 step（`ai-antipattern-first-pass`） | Claude |
   | `ai-antipattern-no-fix` | `review` | 共通 step（`ai-antipattern-arbitration`） | Claude |
   | `ai-antipattern-fix` | `coding` | mini-core / terraform | Codex |
-  | `ai-antipattern-fix-parallel` | `coding` | terraform | Codex |
+  | `ai-antipattern-fix-parallel` | `coding` | terraform / 共通 step（`mini-fix-both`） | Codex |
 
   `default` 系の `ai-antipattern-review` は追加の検出パスではなく並列レビュアーの 1 本で、
   振るとその担当が Claude から OpenCode のモデルに替わります。品質とのトレードオフから**意図的に振っていません**。
@@ -71,12 +71,12 @@ takt 側のプロバイダ名は `opencode` で、`opencode-go` はプロバイ�
 - 認証は opencode 側（`~/.local/share/opencode/auth.json`）に完全依存します。
   `opencode_api_key` / `TAKT_OPENCODE_API_KEY` は opencode zen（`opencode/*`）用で、
   `opencode-go` には効きません。使えるモデルは `opencode models` で確認します。
-- takt は `@opencode-ai/sdk` の `createOpencode` で 127.0.0.1 のランダムポートにサーバを立て、
-  `model` / `small_model` / `permission` / takt 専用 agent を自前で組み立てます。
+- takt は 127.0.0.1 のランダムポートに opencode のサーバを立て、
+  `model` / `permissions` / takt 専用 agent を自前で組み立てます。
   `~/.config/opencode` の agent 設定には依存しません。
 - **reasoning effort に相当する指定がありません**。profile の `options` で渡せるのは
-  `network_access` / `variant` / `allowed_tools` / `guards.*` のみです。
-- wall-clock 上限は既定 60 分。超えうるステップは `options.guards.call_timeout_ms` を明示します（最大 86,400,000）。
+  `network_access` / `skills` / `variant` / `allowed_tools` / `readonly_directories` / `guards.*` です。
+- 動きが無い時間の上限は既定 60 分。超えうるステップは `options.guards.call_timeout_ms` を明示します（最大 86,400,000）。
 - 構造化出力は `StructuredOutput` 疑似ツールで回収するため、指示追従が弱いモデルでは
   `returned no structured output` で失敗しえます。安価モデルを実装ステップに使わない理由です。
 

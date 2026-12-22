@@ -7,7 +7,6 @@ if [ "${CLAUDE_SKIP_NOTIFY_HOOKS:-0}" = "1" ]; then
 fi
 
 EVENT="${1:-stop}"
-# フックの JSON を stdin から受け取る
 PAYLOAD="$(cat)"
 
 # dotfiles の設置先は環境差分があるため $HOME ベースで解決
@@ -27,15 +26,12 @@ STATE_KEY="$(printf '%s' "$SESSION_KEY" | cksum | awk '{print $1}')"
 STATE_FILE="${STATE_DIR}/claude_hook_state_${STATE_KEY}"
 
 case "$EVENT" in
-  # 成功時はフラグをリセット
   success | post_tool_use)
     rm -f "$STATE_FILE"
     ;;
-  # 失敗時はフラグを立てる
   failure | post_tool_use_failure)
     echo "1" >"$STATE_FILE"
     ;;
-  # 権限待ちは即時通知（permission_prompt のみ対象）
   notification)
     NOTIFICATION_TYPE=""
     NOTIFICATION_MESSAGE=""
@@ -51,7 +47,6 @@ case "$EVENT" in
       fi
     fi
     ;;
-  # Stop 時に成功/失敗を確定して通知
   stop)
     if [ -f "$STATE_FILE" ]; then
       rm -f "$STATE_FILE"
@@ -59,7 +54,6 @@ case "$EVENT" in
       exit 0
     fi
 
-    # 成功時のみ直近メッセージを付ける
     LAST_MESSAGE=""
     if command -v jq >/dev/null 2>&1; then
       LAST_MESSAGE="$(echo "$PAYLOAD" | jq -r '.["last-assistant-message"] // .last_assistant_message // empty' 2>/dev/null)"

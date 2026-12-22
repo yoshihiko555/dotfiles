@@ -6,12 +6,11 @@
 
 language: ja
 
-# provider / model / ステップごとの振り分けと補助レビュー (companion) は runtime.yaml に書く
-# (0.61.0 以降の runtime モード)。ここに provider / model / provider_routing を書くと
-# runtime.yaml と衝突し、agent を起動する前に止まる。
+# provider / model / ステップごとの振り分けと補助レビュー (companion) は runtime.yaml に書く。
+# ここに provider / model / provider_routing を書くと runtime.yaml と衝突し、agent を起動する前に止まる。
 # takt_providers / persona_providers / auto_routing も移行先は runtime.yaml
 # (provider.targets.internal_agents など)。
-# NOTE: SDK は takt に同梱されない (0.71.0 以降)。導入と更新の手順は takt/README.md を参照。
+# NOTE: SDK は takt に同梱されない。導入と更新の手順は takt/README.md を参照。
 
 minimal_output: false
 interactive_preview_steps: 3
@@ -58,9 +57,6 @@ worktree_dir: .worktrees
 # opencode は readonly。振っているのは capabilities: readonly のレビューステップだけで、
 # 使えるツールはそのプリセット (bash を含む) で決まるため、readonly でも動きは変わらない。
 # 編集を要求するステップを振った場合は、ステップ側の要求で edit に引き上げられる。
-# NOTE: opencode を未設定にすると permission mode が未解決のまま 'ask' 相当に落ちる
-#       (dist/infra/opencode/types.js の buildPermissionMap の最終分岐)。
-#       headless では ask に応答できず停止しうるため、明示する。
 # NOTE: provider_profiles は runtime モードでも移行対象外で、ここから読まれる。
 #       キーは runtime.yaml の profile に書いた provider 名と一致させる
 #       (claude と claude-sdk は別キー扱い)。一致しないと takt 組み込みの既定 (edit) に落ち、
@@ -141,9 +137,7 @@ disabled_builtins:
   - audit-architecture-backend
   - audit-architecture-dual
 
-# --------------------------------------------------------------------------
 # 検討したうえで「既定のまま使う」と判断した項目 (意図的に未設定)
-# --------------------------------------------------------------------------
 # base_branch   未設定なら origin/HEAD -> main -> master の順で自動判定される。
 #               明示すると存在チェックが走るため、master のリポジトリでエラーになる。
 # vcs_provider  auto-detect で足りる (GitLab を使っていない)。

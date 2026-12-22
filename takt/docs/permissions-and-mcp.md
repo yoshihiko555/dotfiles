@@ -29,7 +29,7 @@ OpenCode は `readonly` です。
   そのため `edit` から `readonly` に変えても動きは変わりません。
 - `capabilities` の無いステップを OpenCode に振ると、`readonly` では `bash` と web 系も使えなくなります。
   編集を要求するステップは、ステップ側の要求で `edit` に引き上げられます。
-- 未設定にすると permission mode が未解決のまま `ask` 相当に落ち、headless で停止しうるため、明示しています。
+- 未設定にすると takt の組み込みの既定（`edit`）になるため、`readonly` を明示しています。
 
 ## MCP サーバー（runtime.yaml）
 
