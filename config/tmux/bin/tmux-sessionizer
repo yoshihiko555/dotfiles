@@ -11,22 +11,17 @@ if [ ! -f "$REPO_LIST" ]; then
   exit 1
 fi
 
-# 現在のセッション名を取得
 current_session=$(tmux display-message -p '#{session_name}' 2>/dev/null || echo "")
 
-# repo-list.sh の出力をアイコン付きに変換して fzf に渡す
 selected=$(bash "$REPO_LIST" | while IFS=$'\t' read -r type label path; do
-  # セッション名を決定
   if [ "$type" = "worktree" ]; then
     # worktree: "owner/repo:branch" → "repo/branch"
     session_name=$(echo "$label" | sed 's|.*/\([^/]*\):\([^/]*\)$|\1/\2|')
   else
-    # repo: 末尾ディレクトリ名
     session_name=$(basename "$path")
   fi
   session_name=$(echo "$session_name" | tr '.' '-')
 
-  # アイコンと (current) マーカー
   if [ "$type" = "worktree" ]; then
     icon=$'\xe2\x97\x8f \xee\x9c\xa8'   # ● + git-merge
   else
@@ -53,7 +48,6 @@ done | fzf --ansi \
 session_name=$(echo "$selected" | cut -f2)
 path=$(echo "$selected" | cut -f3)
 
-# セッション作成 or 切替
 # '=' プレフィックスで厳密一致（prefix match による誤マッチを防ぐ）
 if ! tmux has-session -t "=$session_name" 2>/dev/null; then
   tmux new-session -ds "$session_name" -c "$path"

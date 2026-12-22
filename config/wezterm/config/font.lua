@@ -1,10 +1,7 @@
 local wezterm = require("wezterm")
 local config = {}
 
--- フォント設定
--- 第1候補以降は fallback。WezTerm 組み込みの fallback は
--- JetBrains Mono / Noto Color Emoji / Symbols Nerd Font Mono のみで
--- macOS のシステムフォントは自動では使われないため、明示的に追加する。
+-- 第2候補以降は fallback。グリフ不足の警告を防ぐために並べる
 config.font = wezterm.font_with_fallback({
   { family = "UDEV Gothic 35NFLG", weight = "Bold" },
   "Hiragino Sans",        -- 日本語（UDEV Gothic に無い漢字・記号）

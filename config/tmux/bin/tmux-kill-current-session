@@ -6,7 +6,6 @@ set -euo pipefail
 
 session=$(tmux display-message -p '#{session_name}')
 
-# シェル以外のプロセスが動いているペインを検出
 running=$(tmux list-panes -s -t "$session" -F '#{pane_current_command}' \
   | grep -cvE '^(bash|zsh|fish|sh)$' || true)
 

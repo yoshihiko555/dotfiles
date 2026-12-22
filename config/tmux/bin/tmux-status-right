@@ -4,7 +4,6 @@
 
 LEFT_ARROW=$(printf '\xee\x82\xb2')    # U+E0B2
 
-# Nerd Font アイコン
 ICON_REPO=$(printf '\xee\xa9\xa2')        # nf-cod-repo (U+EA62)
 ICON_WORKTREE=$(printf '\xee\x9c\xa8')    # nf-cod-git_merge (U+E728)
 ICON_CALENDAR=$(printf '\xef\x81\xb3')    # nf-fa-calendar (U+F073)
@@ -12,13 +11,11 @@ ICON_CALENDAR=$(printf '\xef\x81\xb3')    # nf-fa-calendar (U+F073)
 session=$(tmux display-message -p '#{session_name}')
 datetime=$(date '+%m/%d %H:%M')
 
-# セッション名でアイコン切替
 case "$session" in
   *:*) project_icon="$ICON_WORKTREE" ;;
   *)   project_icon="$ICON_REPO" ;;
 esac
 
-# baton の軽量サマリ（🤔/✋/💤）を取得
 baton_status=""
 baton_cmd="${BATON_CMD:-$HOME/.local/bin/baton}"
 if [ -x "$baton_cmd" ]; then
@@ -27,7 +24,7 @@ elif command -v baton >/dev/null 2>&1; then
   baton_status=$(baton --once --format tmux 2>/dev/null || true)
 fi
 
-# baton セグメント（先頭）: baton 本体の出力をそのまま表示
+# baton セグメント（先頭）
 if [ -n "$baton_status" ]; then
   baton_segment="baton $baton_status"
 else

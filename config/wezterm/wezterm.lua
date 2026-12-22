@@ -1,7 +1,6 @@
 local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 
--- 通知設定の初期化
 local notification = require("config/notification")
 notification.setup()
 
@@ -14,7 +13,6 @@ wezterm.on("format-tab-title", function(tab)
   return { { Text = " " .. tab.tab_index + 1 .. " " } }
 end)
 
--- 外部設定ファイルをマージ
 function merge_config(config, new_config)
   for k, v in pairs(new_config) do
     config[k] = v

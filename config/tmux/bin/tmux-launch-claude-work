@@ -44,7 +44,6 @@ notify() {
   echo "$msg" >&2
 }
 
-# 対象ペインの解決
 if [ -n "${1:-}" ]; then
   target="$1"
 else
@@ -56,7 +55,6 @@ else
   fi
 fi
 
-# ウィンドウ内のペインを走査し、シェル待機中のものだけ拾う
 free_panes=()
 busy_panes=()
 while read -r pane_id current_cmd; do

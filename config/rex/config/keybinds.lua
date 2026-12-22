@@ -6,7 +6,7 @@
 -- 言葉の対応: herdr のワークスペース = Rex のセッション、タブ = タブ（Rex の window）、ペイン = ペイン（Rex の block）
 local move = require("config.move")
 
--- ---- Cmd・Alt のキー（Ghostty の herdr.conf と herdr の単独キー）----
+-- Cmd・Alt のキー（Ghostty の herdr.conf と herdr の単独キー）
 for n = 1, 9 do
   rex.bind("cmd+" .. n, "tab_goto", { index = n })
   rex.bind("alt+" .. n, "tab_goto", { index = n })
@@ -25,7 +25,7 @@ for key, direction in pairs{ h = "left", j = "down", k = "up", l = "right" } do
   rex.bind("alt+shift+" .. key, move.resize(direction))
 end
 
--- ---- Ctrl+Q で始まるキー（herdr の prefix）----
+-- Ctrl+Q で始まるキー（herdr の prefix）
 -- Ctrl+Q は続け押しの 1 打目になり端末に届かないので、2 回押しで送る
 rex.bind("ctrl+q>ctrl+q", "pane.send_key", { key = "ctrl+q" })
 
@@ -85,7 +85,7 @@ for n = 2, 8 do
   rex.bind("ctrl+q>" .. n, "split_layout", { count = n })
 end
 
--- ---- ナビゲートモード（herdr の prefix+space）----
+-- ナビゲートモード（herdr の prefix+space）
 -- 数字でセッションへ移る。↑/↓ でセッションを切り替え、h/j/k/l・←/→ でペインを移る（モードは続く）。
 -- Tab / Shift+Tab は次・前のペインへ移って抜ける。Esc / Enter / Ctrl+[ / Ctrl+Q で抜ける
 rex.mode("nav", { exclusive = true })
@@ -104,7 +104,7 @@ for _, key in ipairs{ "enter", "ctrl+[", "ctrl+q" } do
   rex.bind("nav/" .. key, "client.mode.exit")
 end
 
--- ---- リサイズモード（herdr の prefix+r）----
+-- リサイズモード（herdr の prefix+r）
 -- h/j/k/l・矢印で 5%、Shift 付きで 1%。Esc / Enter / r で抜ける
 rex.mode("resize", { exclusive = true })
 for key, direction in pairs{ h = "left", j = "down", k = "up", l = "right", left = "left", down = "down", up = "up", right = "right" } do

@@ -68,7 +68,6 @@ return {
         }),
       })
 
-      -- コマンドライン補完: 検索
       cmp.setup.cmdline({ "/", "?" }, {
         mapping = cmp.mapping.preset.cmdline(),
         sources = {
@@ -76,7 +75,6 @@ return {
         },
       })
 
-      -- コマンドライン補完: コマンド
       cmp.setup.cmdline(":", {
         mapping = cmp.mapping.preset.cmdline(),
         sources = cmp.config.sources({

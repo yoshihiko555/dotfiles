@@ -22,7 +22,6 @@ while IFS= read -r id; do
 done < <(tmux list-panes -t "$PANE_ID" -F '#{pane_id}')
 pane_count=${#panes[@]}
 
-# 対応ペイン数チェック
 case "$pane_count" in
   2|3|4) ;;
   *)
@@ -31,7 +30,6 @@ case "$pane_count" in
     ;;
 esac
 
-# GHQ リポジトリ配下チェック
 cwd=$(tmux display-message -t "$PANE_ID" -p '#{pane_current_path}')
 ghq_root="$HOME/ghq/"
 if [[ "$cwd" != "$ghq_root"* ]]; then
@@ -48,23 +46,19 @@ for i in "${!panes[@]}"; do
   fi
 done
 
-# 全ペインを同じディレクトリに移動
 for id in "${panes[@]:1}"; do
   tmux send-keys -t "$id" "cd '${cwd}'" Enter
 done
 
 case "$pane_count" in
   2)
-    # pane0=nvim, pane1=free
     tmux send-keys -t "${panes[0]}" "nvim" Enter
     ;;
   3)
-    # pane0=nvim, pane1=claude, pane2=free
     tmux send-keys -t "${panes[0]}" "nvim" Enter
     tmux send-keys -t "${panes[1]}" "claude" Enter
     ;;
   4)
-    # pane0=claude, pane1=codex, pane2=free, pane3=free
     tmux send-keys -t "${panes[0]}" "claude" Enter
     tmux send-keys -t "${panes[1]}" "codex" Enter
     ;;

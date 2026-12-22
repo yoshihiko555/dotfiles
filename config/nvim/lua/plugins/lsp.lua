@@ -22,7 +22,6 @@ return {
         pcall(vim.keymap.del, keymap[1], keymap[2])
       end
 
-      -- capabilities (cmp-nvim-lsp 統合)
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       local ok, cmp_nvim_lsp = pcall(require, "cmp_nvim_lsp")
       if ok then

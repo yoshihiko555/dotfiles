@@ -42,7 +42,6 @@ return {
       "c", -- treesitter自体が依存
     })
 
-    -- ハイライト & インデントを有効化
     vim.api.nvim_create_autocmd("FileType", {
       group = vim.api.nvim_create_augroup("treesitter-features", { clear = true }),
       pattern = "*",

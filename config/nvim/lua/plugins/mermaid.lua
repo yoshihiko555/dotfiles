@@ -1,12 +1,5 @@
 -- mermaid ブロックをバッファ内に Unicode art で展開する
---
--- mermaid を画像で描かず Unicode art を主軸にする理由:
---   もとは tmux が Kitty graphics protocol を未サポートで、allow-passthrough による
---   回避に二重描画やペイン分割時の画像漏れがあったため。2026-09-23 の実測で、herdr では
---   Kitty graphics が崩れずに通ることを確認し、画像表示そのものの制約は解消した
---   （snacks.lua の image を herdr 時のみ有効化済み）。
---   ただし mermaid の画像化には mmdc が要る一方、Unicode art は端末非依存で
---   追加依存もないため、mermaid についてはこちらを主軸のまま据え置く。
+-- 画像化には mmdc が要る。Unicode art は端末を選ばず追加の依存も無いため、こちらを使う
 return {
   "searleser97/mermaid-nvim",
   ft = { "markdown" },
@@ -17,18 +10,9 @@ return {
   init = function()
     local group = vim.api.nvim_create_augroup("mermaid-markdown", { clear = true })
 
-    -- mermaid-nvim は図の virtual lines を Comment 決め打ちで描く
-    -- （renderer.lua:118、設定で変更できない）。Moon の Comment #636da6 は背景 #222436 に対して
-    -- コントラスト比 3.11:1 しかなく、図が背景に溶ける。
-    --
-    -- 文字を blue に上げたうえで、bg_dark の背景を敷いて 7.01:1 にする。
-    -- 背景を敷くのは数値のためだけではない。Ghostty の背景画像が図の下に見えて
-    -- 実効コントラストを下げているのを遮断する狙いがある。
-    -- termaid の出力は各行が最大幅までスペースで揃っているので、敷いても矩形になる
-    -- （前後の空行だけはラッパー側でトリムしている）。
-    --
-    -- Comment 自体は変えない（他ファイルタイプのコメントまで変えてしまう）。
-    -- 適用は下の winhighlight で markdown ウィンドウに限定する。
+    -- 既定の Comment の色では図が背景に溶けるので、文字を blue に上げて bg_dark を敷く
+    -- （Ghostty の背景画像が図の下に見えるのも防ぐ）。行の幅は bin/mermaid-render が揃える。
+    -- Comment 自体は変えない（他ファイルタイプのコメントまで変わるため）。
     local function set_diagram_hl()
       -- パレット API 経由で取るので style（moon/storm/night）を変えても追従する
       local ok, colors = pcall(function()
@@ -62,9 +46,7 @@ return {
     })
   end,
   opts = {
-    -- termaid を直接呼ばず、bin/mermaid-render で前処理してから渡す。
-    -- termaid は <br/> と subgraph ID["ラベル"] を解釈できず、そのままだと
-    -- ラベルが途中で切れて subgraph の構造ごと崩れる（詳細はラッパー内のコメント）。
+    -- termaid の解釈漏れを補うため bin/mermaid-render を通す（詳細はラッパー内のコメント）。
     -- termaid 本体は mise 管理（config/mise/config.toml の "pipx:termaid"）。
     cmd = { vim.fn.stdpath("config") .. "/bin/mermaid-render" },
     enabled = true,

@@ -5,12 +5,10 @@ local map = function(mode, lhs, rhs, desc)
   vim.keymap.set(mode, lhs, rhs, { noremap = true, silent = true, desc = desc })
 end
 
--- 検索ハイライトをすぐ消して視認性を保つ
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", "検索ハイライトを消す")
 map("i", "jj", "<Esc>", "ノーマルモードへ")
 
--- ウィンドウ移動は smart-splits.nvim で管理 (plugins/smart-splits.lua)
--- Alt+h/j/k/l で Neovim ↔ tmux シームレス移動
+-- ウィンドウ移動（Alt+h/j/k/l）は plugins/smart-splits.lua で管理
 
 -- バッファ操作
 map("n", "<S-h>", "<cmd>bprevious<cr>", "前のバッファへ")

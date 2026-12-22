@@ -83,7 +83,7 @@ return {
       desc = "デバッグREPLを切替",
     },
 
-    -- VSCode 互換。既存の <leader>d 系はそのまま残す。
+    -- VSCode 互換のキー
     {
       "<F5>",
       function()

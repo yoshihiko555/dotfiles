@@ -5,23 +5,9 @@ return {
   tag = "v2.1.1-final",
   lazy = false,
   config = function()
-    -- マルチプレクサは明示指定せず自動判定に任せる。
-    -- smart-splits.nvim は起動時に環境変数を見て
-    -- herdr(HERDR_ENV) → tmux(TERM_PROGRAM=="tmux") → zellij → wezterm → kitty
-    -- の順に判定するため、普段の tmux セッションと試用中の herdr セッションが
-    -- 混在していても、それぞれのペインで正しいバックエンドが自動選択される。
-    -- 旧設定の `default_mux = "tmux"` は実際には存在しないキー（正しくは
-    -- multiplexer_integration）で常に無視されており、tmux 側の越境移動は
-    -- 元々この自動判定だけで動いていた。よって明示指定をやめても tmux 側の
-    -- 挙動は変わらない。
-    -- default_amount は「行・桁」の整数で、Neovim のウィンドウ（`:resize ±N`）と
-    -- マルチプレクサのペインの両方にそのまま渡される。herdr の `pane resize --amount`
-    -- だけは「タブ全体の幅に対する割合」を取る（実測: 幅246のタブで 0.01 → +3 桁）
-    -- ので、以前は herdr のときだけ default_amount = 0.012 にしていた。
-    -- しかしその値は Neovim 側にも渡り、`:vertical resize -0.012` は何もしない
-    -- （実測: 幅 40 → 40。整数 3 なら 40 → 37）ため、ペインの端でない Neovim
-    -- ウィンドウの Alt+Shift+HJKL リサイズが効かなくなっていた（2026-09-23 判明）。
-    -- default_amount は整数のまま、herdr バックエンドに渡る直前で割合へ換算する。
+    -- マルチプレクサは指定せず、環境変数による自動判定（herdr → tmux → …）に任せる。
+    -- default_amount は桁数の整数にする。Neovim のウィンドウにもそのまま渡るため、
+    -- 割合を取る herdr の `pane resize --amount` には、渡る直前で換算する。
     require("smart-splits").setup({
       default_amount = 3,
     })

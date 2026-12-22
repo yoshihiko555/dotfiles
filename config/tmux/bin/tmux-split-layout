@@ -17,7 +17,6 @@ if [ -z "$PANE_ID" ]; then
   exit 1
 fi
 
-# 現在のペイン数チェック（1ペインのみ許可）
 pane_count=$(tmux list-panes -t "${PANE_ID}" | wc -l | tr -d ' ')
 if [ "$pane_count" -ne 1 ]; then
   tmux display-message "1ペインのウィンドウでのみ実行できます (現在: ${pane_count}ペイン)"
@@ -26,9 +25,6 @@ fi
 
 cwd=$(tmux display-message -t "${PANE_ID}" -p '#{pane_current_path}')
 
-# split-window は PANE_ID を対象にする（そのペインを分割元にする）
-# split-window の途中で select-pane する場合もペインIDで指定
-# 最後に元のペインをアクティブにする
 
 case "$N" in
   # ┌──────┬──────┐
@@ -114,5 +110,4 @@ case "$N" in
     ;;
 esac
 
-# 元のペインをアクティブにする
 tmux select-pane -t "${PANE_ID}"

@@ -4,32 +4,23 @@ local act = wezterm.action
 -- tmux-first 環境: WezTerm は GUI レンダラーに限定
 -- タブ/ペイン/セッション管理は tmux 側で行う
 return {
-  -- デフォルトのキーバインド無効化
   disable_default_key_bindings = true,
   keys = {
-    ---------------------------------------------------------------------------
     -- コピー・ペースト
-    ---------------------------------------------------------------------------
     { key = 'c', mods = 'SUPER', action = act.CopyTo 'Clipboard' },
     { key = 'v', mods = 'SUPER', action = act.PasteFrom 'Clipboard' },
     { key = 'Copy', mods = 'NONE', action = act.CopyTo 'Clipboard' },
     { key = 'Paste', mods = 'NONE', action = act.PasteFrom 'Clipboard' },
 
-    ---------------------------------------------------------------------------
     -- 文字選択
-    ---------------------------------------------------------------------------
     { key = 'u', mods = 'SHIFT|CTRL', action = act.CharSelect{ copy_on_select = true, copy_to = 'ClipboardAndPrimarySelection' } },
 
-    ---------------------------------------------------------------------------
     -- フォントサイズ
-    ---------------------------------------------------------------------------
     { key = '=', mods = 'SUPER', action = act.IncreaseFontSize },
     { key = '-', mods = 'SUPER', action = act.DecreaseFontSize },
     { key = '0', mods = 'SUPER', action = act.ResetFontSize },
 
-    ---------------------------------------------------------------------------
     -- tmux 操作ショートカット (Cmd → tmux Prefix(Ctrl+Q) に変換)
-    ---------------------------------------------------------------------------
     -- ウィンドウ切替 (Cmd+1-8 → Alt+1-8)
     { key = '1', mods = 'SUPER', action = act.SendKey{ key = '1', mods = 'ALT' } },
     { key = '2', mods = 'SUPER', action = act.SendKey{ key = '2', mods = 'ALT' } },
@@ -64,17 +55,13 @@ return {
       act.SendKey{ key = 'X', mods = 'SHIFT' },
     } },
 
-    ---------------------------------------------------------------------------
     -- ウィンドウ・アプリケーション
-    ---------------------------------------------------------------------------
     { key = 'Enter', mods = 'ALT', action = act.ToggleFullScreen },
     { key = 'h', mods = 'SUPER', action = act.HideApplication },
     { key = 'm', mods = 'SUPER', action = act.Hide },
     { key = 'q', mods = 'SUPER', action = act.QuitApplication },
 
-    ---------------------------------------------------------------------------
     -- その他
-    ---------------------------------------------------------------------------
     { key = 'Enter', mods = 'SHIFT', action = act.SendString '\n' },
     { key = 'r', mods = 'SUPER', action = act.ReloadConfiguration },
     { key = 'p', mods = 'SUPER|SHIFT', action = act.ActivateCommandPalette },

@@ -12,12 +12,10 @@ M.config = {
   audible_bell = "Disabled",
 }
 
--- 通知音の設定
 local notification_sound = "/System/Library/Sounds/Purr.aiff"
 local notification_min_interval_sec = 1
 local last_notification_ts = 0
 
--- 音声を再生する共通関数
 local function play_notification_sound()
   local now = os.time()
   if now - last_notification_ts < notification_min_interval_sec then
@@ -27,9 +25,7 @@ local function play_notification_sound()
   wezterm.background_child_process({ "afplay", notification_sound })
 end
 
--- イベントハンドラを登録
 function M.setup()
-  -- ベル発生時に音声を再生
   wezterm.on("bell", function(window, pane)
     play_notification_sound()
   end)

@@ -9,7 +9,6 @@ require("core.keymaps")
 pcall(function()
   require("vim._core.ui2").enable({})
 end)
--- Claude CLI 連携（自作ミニプラグイン）
 require("ai.claude").setup()
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
@@ -28,7 +27,6 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Setup lazy.nvim
 require("lazy").setup({
   spec = {
     { import = "plugins" },

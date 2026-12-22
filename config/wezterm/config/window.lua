@@ -2,7 +2,6 @@ local wezterm = require("wezterm")
 local config = {}
 local mux = wezterm.mux
 
--- ウィンドウの見た目設定
 local appearance = require("config/window-appearance")
 for k, v in pairs(appearance) do
   config[k] = v

@@ -1,12 +1,9 @@
--- 基本設定
 return {
   -- Left Option を Alt として送信（Alt+H/J/K/L の smart-splits 統合に必要）
   send_composed_key_when_left_alt_is_pressed = false,
 
-  -- ウィンドウ終了時に確認ダイアログを表示
   window_close_confirmation = "AlwaysPrompt",
 
-  -- カラースキーム
   color_scheme = "Tokyo Night Moon",
 
   -- タブバー完全無効化（tmux がウィンドウ/タブを管理）

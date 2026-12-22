@@ -7,7 +7,7 @@ return {
     { "-", "<cmd>Oil<cr>", desc = "親ディレクトリを Oil で開く" },
   },
   opts = {
-    -- `nvim .` などディレクトリを開いたときは、これまでどおり neo-tree に任せる
+    -- `nvim .` などディレクトリを開いたときは neo-tree に任せる
     default_file_explorer = false,
     -- 消したファイルは完全に消さず、Mac のごみ箱（~/.Trash）に送る
     delete_to_trash = true,

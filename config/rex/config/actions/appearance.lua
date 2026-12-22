@@ -25,7 +25,6 @@ local SETTINGS = {
   { "interface.active_panes.active_border_color", "blue" },
   -- タブ名はシェルが付ける（shell/zsh/rex-title.zsh）。オンだとシェルの付けた名前を無視する
   { "terminal.titles.prefer_generated", false },
-  -- 最後のタブを閉じたらセッションも閉じる
   { "interface.tab_closing.last_tab", "close_session" },
   -- herdr と同じく、承認待ちと完了をバナーと音で知らせる（音は Rex の組み込み）
   { "notifications.activity.system_notifications", true },
