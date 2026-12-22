@@ -12,29 +12,22 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # nixpkgs 未収録だが公式 flake を持つ CLI（PHASE-3-2-CLI-INVENTORY.md）。
-    # follows は付けない（takt 側の input 名に依存させず、確実にビルドできる方を優先。
-    # closure 最適化は動作確認後に検討する）
+    # follows は付けない（takt 側の input 名に依存させず、確実にビルドできる方を優先）
     takt.url = "github:nrslib/takt";
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # comma（`, <command>`）+ nix-index 用のビルド済み DB（Phase 4-2）。
-    # ローカルで `nix-index` を回すと数十分かかるため、nix-community が週次で
-    # ビルド・公開している DB を使う。DB の更新は手動運用ではなく
-    # 「flake.lock 更新時にこの input の rev が上がり新しい DB が入る」仕組み
-    # （`nix flake update` / `nix flake lock` で追従）。docs/ROADMAP.md 4-2 節参照
+    # comma（`, <command>`）+ nix-index 用のビルド済み DB。ローカルで `nix-index` を
+    # 回すと数十分かかるため、nix-community が週次で公開している DB を使う。
+    # DB は flake.lock の更新で新しくなる（docs/ROADMAP.md 4-2 節参照）
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # 秘匿情報を暗号化したままコミットするための復号基盤（Phase 4-5）。
-    # 2026-08-14 時点で sops.secrets を宣言しているホストは無い（管理対象ゼロ）。
-    # ~/.ssh/config は中身が秘匿情報でないため平文配線（hosts/macbook/dotfiles.nix）
-    # に変更した。将来 API トークン等の本物の秘密が出てきたときに即座に
-    # sops.secrets へ載せられるよう、仕組み（この input・.sops.yaml・age 鍵）だけ
-    # 先に用意して残している。home-manager 用モジュールのみ使う予定
-    # （darwinModules は不採用。理由は docs/ROADMAP.md 4-5 節参照）
+    # 秘匿情報を暗号化したままコミットするための復号基盤。使っているホストはまだ無く、
+    # 固定トークンなどが必要になったときのために仕組みだけ用意してある。
+    # home-manager 用モジュールのみ使う（darwinModules は不採用。理由は docs/ROADMAP.md 4-5 節）
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -69,9 +62,8 @@
         s: treefmt-nix.lib.evalModule (import nixpkgs { system = s; }) ./treefmt.nix
       );
 
-      # mozumasu/dotfiles の構造を踏襲しつつ、nix-homebrew / sops-nix /
-      # overlay 群など依存の多い部分は削ぎ落としている（ADR-20260730-0003）。
-      # treefmt-nix は Phase 4-3 で復元済み（./treefmt.nix、上記 treefmtEval）。
+      # mozumasu/dotfiles の構造を踏襲しつつ、nix-homebrew / overlay 群など
+      # 依存の多い部分は入れていない（ADR-20260730-0003）。
       # darwin ホスト共通で読み込むモジュール群。
       # 層の設計（ADR-0004）: darwin/ = darwin 共通システム層、home/ = 全台共通ユーザー層、
       # hosts/<host>/ = ホスト固有（薄く保つ）。WSL2 は darwin/ を通らず home/ を共有する。
@@ -94,13 +86,10 @@
                 hostSpec = config.hostSpec;
               };
               # sops-nix: home-manager 用モジュールのみ全ホスト共通で読み込む。
-              # 2026-08-14 時点で sops.secrets を宣言しているホストは無い
-              # （管理対象ゼロ。経緯は docs/ROADMAP.md 4-5 節）。宣言が無い限り
-              # launchd agent 等は一切生成されない（sops.secrets = {} のため）
+              # sops.secrets の宣言が無い限り、launchd agent 等は一切生成されない
               #
-              # nix-index-database: comma + nix-index 用の home-manager モジュール
-              # （Phase 4-2）。WSL 側は homeConfigurations.wsl の modules に同じものを
-              # 直接足しており、ここに置くのは darwin 2 台（hermes / macbook）向け。
+              # nix-index-database: darwin 2 台（hermes / macbook）向け。WSL 側は
+              # homeConfigurations.wsl の modules に同じものを直接足している。
               # オプション設定（programs.nix-index.enable 等）は home/nix-index.nix
               sharedModules = [
                 sops-nix.homeManagerModules.sops
@@ -152,8 +141,6 @@
       #   hostSpec の値は ./hosts/wsl/hostSpec.nix から直接渡す
       # - sops-nix は読み込まない。管理対象がゼロ（ROADMAP 4-5 節）で、
       #   Linux では復号先の扱いが darwin と異なるため、必要になった時点で入れる
-      #
-      # system は WSL2 実機の `uname -m`（x86_64）で確定した値。
       homeConfigurations.wsl = home-manager.lib.homeManagerConfiguration {
         pkgs = import nixpkgs { system = "x86_64-linux"; };
         extraSpecialArgs = {
@@ -163,7 +150,7 @@
           ./home
           ./hosts/wsl
           # darwin 側は commonModules の sharedModules 経由で読み込むが、standalone
-          # home-manager はその層を通らないためここで直接足す（Phase 4-2）
+          # home-manager はその層を通らないためここで直接足す
           nix-index-database.homeModules.nix-index
         ];
       };
@@ -172,8 +159,8 @@
       # リポジトリ内のどこから呼んでもリポジトリ全体が対象になる
       formatter = eachFormatterSystem (s: treefmtEval.${s}.config.build.wrapper);
 
-      # `nix flake check`。self をコピーした先で完結するため、
-      # 実質 config/nix 配下のみが対象（flake.nix のコメント参照）
+      # `nix flake check`。self は config/nix 配下しか含まないため、検査対象もそこに限られる
+      # （リポジトリ全体は CI の repo-wide formatting check が検査する）
       checks = eachFormatterSystem (s: {
         formatting = treefmtEval.${s}.config.build.check self;
       });

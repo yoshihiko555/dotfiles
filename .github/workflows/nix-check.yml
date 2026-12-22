@@ -1,15 +1,8 @@
 name: nix-check
 
-# Phase 4-3（ROADMAP.md 4-3節）: nix flake check + フォーマット検査。
 # 評価とフォーマットのみを検査し、darwinConfigurations.*.system の実ビルドは
 # 行わない（macos runner のコストを避けるため）。
-#
-# runner は ubuntu-latest（x86_64-linux）を使用する。
-# この flake は darwinConfigurations を aarch64-darwin 固定で持つが、
-# 評価（nix eval）だけであればクロスプラットフォームで通ることを
-# ローカルの aarch64-darwin 機で確認済み。ubuntu-latest 上で実際に通るかは
-# このワークフローの初回実行で実測する。もし evaluation が通らない場合は
-# runs-on を macos-14 に切り替える。
+# darwinConfigurations は aarch64-darwin 固定だが、評価だけなら ubuntu-latest で通る。
 
 on:
   push:
@@ -37,7 +30,7 @@ jobs:
 
       # nix flake check は darwinConfigurations のような未知の output type を
       # 深く評価しない（≒ 壊れていても検出できない）。実ビルドはしないが、
-      # 評価だけは強制する（link-tmux のような設定崩れを検出する目的）
+      # 評価だけは強制する
       - name: evaluate darwinConfigurations (no build)
         run: |
           nix eval ./config/nix#darwinConfigurations.hermes.config.system.build.toplevel.drvPath

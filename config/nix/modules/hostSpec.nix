@@ -1,9 +1,6 @@
 { lib, ... }:
 {
   # ホストごとに異なる値を宣言するためのオプション定義。
-  # mozumasu/dotfiles の hostSpec.nix を簡略化したもの。
-  # isWork / enableGUI 等は Phase 3-1 時点では不要なため定義しない。
-  # 複数ホストで用途分岐が必要になった時点（Phase 3-2 以降）で追加する。
   options.hostSpec = {
     hostName = lib.mkOption {
       type = lib.types.str;

@@ -641,7 +641,8 @@ hermes をビルドマシンにし、MacBook Pro のビルド負荷を逃がす�
   CI 側の独立ステップ**（`nix run .#formatter -- --ci`、ライブチェックアウト全体が対象）が担う
 - CI runner は `ubuntu-latest` を選定（`formatter.x86_64-linux` と
   `checks.x86_64-linux.formatting` のクロス評価がローカルで成功したため）。
-  **初回実行で落ちたら `macos-14` へ切り替える**旨をワークフローにコメントで明記。
+  **初回実行で落ちたら `macos-14` へ切り替える**旨をワークフローにコメントで明記
+  （初回実行で通過したため、このコメントは削除済み）。
   `actions/checkout` の shallow clone で git+file flake が解決できない場合は
   `fetch-depth: 0` を追加する
 - ローカル検証用に `task nix-check` / `task nix-fmt` を追加（既存の `task status` は
@@ -778,7 +779,7 @@ CLI でのパスワード入力より不便なだけ。宣言を外すと `sudo_
 `pam_opendirectory` によるターミナル内の `Password:` 入力に戻る。
 
 将来 OS 側で挙動が変わったら再検討する。`hosts/macbook/security.nix` に
-経緯をコメントで残してあるので、再訪時に同じ検証を繰り返さずに済む。
+要点をコメントで残し、検証の詳細はこの節に置くので、再訪時に同じ検証を繰り返さずに済む。
 
 #### 実施記録（2026-08-14）
 

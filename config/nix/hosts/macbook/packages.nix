@@ -32,14 +32,12 @@ in
 
   home-manager.users.${config.hostSpec.username}.home.packages =
     (with pkgs; [
-      # --- brew から移行（2026-08-02 棚卸しで nix新規 と判定）---
       go-task # 日常運用のタスクランナー
       taplo # MCP 共通管理での TOML 読み取り・検証
       opencode
       sheldon
       switchaudio-osx
 
-      # --- 新規導入 ---
       bat # fzf のファイルプレビュー
       delve # Neovim の Go デバッグ。Go ランタイムは引き続き mise で管理
       python3Packages.debugpy # Neovim の Python デバッグ（debugpy-adapter）。実行する Python はプロジェクトの venv
@@ -53,14 +51,11 @@ in
       # 持つが、シェルの PATH には出ない
       colima
 
-      # PDF 処理 CLI（pdftotext / pdfimages 等）。2026-08-02 に brew から削除したが
-      # その後手動で brew 再導入されていた（drift）。Nix 管理へ移す。
+      # PDF 処理 CLI（pdftotext / pdfimages 等）
       poppler-utils
 
-      # sops / age（Phase 4-5）。secrets は現状ゼロだが、載せるとしたら MBP 起点に
-      # なるためここに置く。2 台以上で使い始めたら home/packages.nix へ昇格する
-      # （ADR-20260801-0004 ルール 3）。共通層に置くと hermes にも 69 MiB 入るだけで
-      # 使い道が無い
+      # sops / age。使うとしたら MBP 起点になるためここに置く。
+      # 2 台以上で使い始めたら home/packages.nix へ昇格する（ADR-20260801-0004 ルール 3）
       age
       sops
 
@@ -85,16 +80,16 @@ in
       shellcheck
       actionlint
 
-      # --- 野良インストールから移行（宣言なし 9 件の解消）---
-      antigravity-cli # agy。公式 curl インストーラ → nixpkgs へ（要 allowUnfree、上記）
-      golangci-lint # mise から移送（境界違反の解消）
-      google-clasp # npm -g から移行
+      # --- その他 ---
+      antigravity-cli # agy
+      golangci-lint
+      google-clasp
       # uv tool から移行。nixpkgs の mcp が 2.x になり mcp<2 の制約で落ちるため mcp_1 で組む。
       # 同じ修正が nixpkgs master に入っている（2026-10-25）。unstable に届いたら override を外す
       (mcp-proxy.override {
         python3Packages = python3Packages.overrideScope (final: prev: { mcp = final.mcp_1; });
       })
-      sandbox-runtime # npm -g（@anthropic-ai/sandbox-runtime）から移行
+      sandbox-runtime # @anthropic-ai/sandbox-runtime
     ])
     ++ [
       # CodexBar で複数の Claude アカウントの利用状況を読む（docs/CLAUDE-SWAP.md）。
@@ -110,10 +105,10 @@ in
       # プロプライエタリのため改変・再配布しない前提で組んでいる（packages/pen-cli/default.nix）
       (pkgs.callPackage ../../packages/pen-cli { })
 
-      # oh-my-pi（omp）。pi のフォーク。nixpkgs 未収録のため公式バイナリを取得する（packages/omp/default.nix）
+      # oh-my-pi（omp）。pi のフォーク（packages/omp/default.nix）
       (pkgs.callPackage ../../packages/omp { })
 
-      # nixpkgs 未収録だが公式 flake あり（npm -g から移行）
+      # nixpkgs 未収録だが公式 flake あり
       taktPackage
     ];
 }

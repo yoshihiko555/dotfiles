@@ -4,8 +4,8 @@
   fetchurl,
 }:
 # oh-my-pi（omp）。pi のフォークで、Bun の単一バイナリとして配布されている。
-# nixpkgs 未収録。公式 flake はソースからの全ビルドになるため、GitHub Releases の
-# 公式バイナリをそのまま取得する。
+# 公式 flake はソースからの全ビルドになるため、GitHub Releases の
+# 公式バイナリをそのまま取得する（ADR-20261013-0007）。
 #
 # 更新手順:
 #   1. nxu omp [version]  … update.sh が下の version・hash を書き換えて単体ビルドまで確認する

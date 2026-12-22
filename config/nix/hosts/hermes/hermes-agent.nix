@@ -3,8 +3,7 @@ let
   dotfilesDir = config.hostSpec.dotfilesDir;
 in
 {
-  # Hermes Agent の基盤一式（Phase 3-1b で brew から移行、2026-08-01）。
-  # gateway 本体（ai.hermes.gateway）は hermes-agent 側の管理に残しており、
+  # Hermes Agent の基盤一式。gateway 本体（ai.hermes.gateway）は hermes-agent 側の管理に残しており、
   # ここでは dashboard / LLM / News 配信と gateway が必要とする CLI の橋渡しを宣言する。
 
   # op（1Password CLI）は unfree ライセンスのため個別に許可する（全面許可はしない）。
@@ -96,8 +95,6 @@ in
         };
       };
 
-      # 旧 ~/Library/LaunchAgents/com.user.llama-swap.plist（手書き）を置き換える宣言。
-      # Label / ログパス / KeepAlive は旧 plist と同一に保つ。
       launchd.agents."com.user.llama-swap" = {
         enable = true;
         config = {
@@ -121,7 +118,6 @@ in
         };
       };
 
-      # 旧 ~/Library/LaunchAgents/com.hermes.miniserve.plist（手書き）を置き換える宣言。
       launchd.agents."com.hermes.miniserve" = {
         enable = true;
         config = {

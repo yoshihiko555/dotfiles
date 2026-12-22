@@ -3,13 +3,12 @@
 # ${PORT} は llama-swap が動的に割り当てる内部ポート
 #
 # NOTE: llama-server は裸のコマンド名で書く。実体は launchd サービス
-# （hosts/hermes/default.nix の launchd.agents."com.user.llama-swap"）の
-# PATH 環境変数が指す Nix ストアの llama-cpp から解決される。
-# 絶対パスを書かないことで、この YAML にストアパス補間が不要になり
+# （hosts/hermes/hermes-agent.nix の launchd.agents."com.user.llama-swap"）の
+# PATH が指す Nix ストアの llama-cpp から解決される。ストアパス補間が不要になり、
 # mkOutOfStoreSymlink（編集即反映）のまま管理できる。
 
 # モデル未キャッシュ時のオンデマンドダウンロード（数 GB・数分）が
-# health check に殺されないよう長めに取る（2026-08-01、モデル消失事象を受けて 60→600）
+# health check に殺されないよう長めに取る
 healthCheckTimeout: 600
 logLevel: info
 

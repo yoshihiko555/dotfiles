@@ -23,8 +23,8 @@ xcode-select --install
 ### 2. Homebrew 本体
 
 **Nix は Homebrew 本体をインストールしない。** `nix-homebrew` は不採用の方針
-（`flake.nix` のコメント参照。「mozumasu/dotfiles の構造を踏襲しつつ、nix-homebrew /
-sops-nix / treefmt-nix / overlay 群など依存の多い部分は削ぎ落としている」とあり、
+（`flake.nix` のコメント参照。「mozumasu/dotfiles の構造を踏襲しつつ、nix-homebrew / overlay 群など
+依存の多い部分は入れていない」とあり、
 [ADR-0003](adr/ADR-20260730-0003-purpose-and-order.md) の「依存を減らす」方針に基づく）。
 両ホストで cask が宣言されており、初回 `switch` より前に brew 本体が必要。
 

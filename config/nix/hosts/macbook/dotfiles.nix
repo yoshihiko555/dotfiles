@@ -25,7 +25,7 @@ in
         # herdr はディレクトリごと張れない。~/.config/herdr/ には herdr 自身が書く
         # ソケット・ログ・session.json が同居するため、設定とスクリプトだけを張る。
         # config.toml は herdr 自身も書き換えるが（オンボーディング / config reset-keys）、
-        # symlink を辿って実体に書くことを実測で確認済み（inode 保持、symlink も壊れない）。
+        # symlink を辿って実体に書くので問題ない。
         "herdr/config.toml".source = mkLink "config/herdr/config.toml";
         "herdr/bin".source = mkLink "config/herdr/bin";
         # 操作表（prefix+i）が読むモード切り替えのチートシート
@@ -45,7 +45,7 @@ in
         "lazygit".source = mkLink "config/lazygit";
         "nix".source = mkLink "config/nix";
         "opencode/opencode.json".source = mkLink "config/opencode/opencode.json";
-        # Rex（試用中）。init.lua が require で隣のファイルを読むのでディレクトリごと張る
+        # Rex。init.lua が require で隣のファイルを読むのでディレクトリごと張る
         "rex".source = mkLink "config/rex";
         "sheldon".source = mkLink "config/sheldon";
         "wezterm".source = mkLink "config/wezterm";
@@ -63,10 +63,7 @@ in
         # sshd の表示も消えるので、外から SSH で入る hermes には置かない
         ".hushlogin".text = "";
 
-        # 中身は IP・ホスト名のみで秘匿情報ではないため平文配線。sops-nix の
-        # 仕組み自体は導入済み（flake.nix / .sops.yaml）なので、将来 GitHub
-        # Packages トークンのような本物の秘密が必要になれば sops.secrets へ
-        # 切り替えられる（Phase 4-5, 2026-08-14 の方針転換。詳細は ROADMAP 参照）
+        # 中身は IP・ホスト名のみで秘匿情報ではないため平文配線（詳細は ROADMAP 4-5 節）
         ".ssh/config".source = mkLink "ssh/config";
 
         ".claude/CLAUDE.md".source = mkLink "claude/CLAUDE.md";
@@ -163,7 +160,7 @@ in
 
       # herdr プラグイン本体を config/herdr/plugins.txt の固定リスト（commit SHA）に揃える。
       # herdr plugin install は ~/.config/herdr/plugins/ へ clone する命令的な操作なので
-      # activation から呼ぶ（herdr サーバーが動いていなくても動くことを実測済み）。
+      # activation から呼ぶ（herdr サーバーが動いていなくても動く）。
       # herdr が内部で git を使うため PATH に足す。ネットワークが無いなど失敗しても
       # switch は止めず、次の switch で再試行する。
       home.activation.herdrPlugins = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

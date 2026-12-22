@@ -1,21 +1,15 @@
 # treefmt-nix の設定。
 #
-# ADR-20260730-0003 で一度は削ぎ落とした treefmt-nix を、Phase 4-3
-# （nix flake check + CI）で復元する（ROADMAP.md 4-3節）。
-#
-# 適用範囲は nix + shell + yaml/toml のみ（決定済み方針）。
+# 適用範囲は nix + shell + yaml/toml のみ。
 # lua / markdown / json は対象外。config/ 配下に nvim の設定
 # （lua / md / json）が同居しており、巻き込むと巨大差分になるため。
 { lib, ... }:
 {
   # プロジェクトルートの探索起点。.git/config はリポジトリ直下にあるため、
-  # flake.nix はサブディレクトリ（config/nix）にあっても、
-  # ここを起点に上方向へ探索すれば常にリポジトリ全体が対象になる。
+  # flake.nix がサブディレクトリ（config/nix）にあっても常にリポジトリ全体が対象になる。
   #
-  # ただし `nix flake check` の checks.formatting は self（このディレクトリ
-  # 以下のみ）をコピーした先で完結するため、実質 config/nix 配下
-  # のみが検査対象になる（flake が repo ルートではなくサブディレクトリに
-  # あることに起因する制約。詳細は flake.nix のコメント参照）。
+  # ただし `nix flake check` の checks.formatting は self（flake のある config/nix 配下のみ）を
+  # コピーした先で完結するため、検査対象もそこに限られる。
   projectRootFile = ".git/config";
 
   programs.nixfmt.enable = true;
@@ -37,27 +31,15 @@
   # settings.formatter 経由で直接注入する（programs.shfmt モジュールが
   # 積む -w/-i と mkAfter でマージされる）。
   #   -ci: switch の case を1段字下げする（既存の case ブロックの書き方）
-  #   -bn: `&&` / `|` を行頭に置く継続行スタイルを維持する
-  #        （既存の `&&`/`|` 継続はリポジトリ内で確認できた 6 件全てが行頭型で
-  #        行末型は 0 件。shfmt の既定は行末型のため明示的に上書きする）
+  #   -bn: `&&` / `|` を行頭に置く継続行スタイルを維持する（shfmt の既定は行末型）
   #
-  # -kp（手動の桁揃えスペースを保持）は不採用。当初は aerospace layouts の
-  # `move_app_to_workspace 'id' 'M1'` のような引数列の桁揃えを守るために
-  # 検討した（その桁揃えは 2026-09-30 の default.sh 書き換えで無くなった）。
-  # -kp は「桁揃え」と「単なるインデント」を区別できず、
-  # -bn によるパイプ再構成後の while ブロックや、複数行に展開された
-  # `{ ...; }` ブロック（shared/skills/.../export.sh）で明らかに壊れた
-  # 出力（本来 2 段のインデントが 20 列を超える、閉じ `done`/中身の桁が
-  # ずれる等）を生むため、桁揃えが必要なファイルは個別に除外する方針とする
+  # -kp（手動の桁揃えスペースを保持）は不採用。「桁揃え」と「単なるインデント」を
+  # 区別できず、-bn と併用すると while ブロック等の字下げが壊れるため、
+  # 桁揃えが必要なファイルは個別に除外する方針とする
   #
-  # -sr（リダイレクト演算子の後にスペース）は当初検討したが不採用。
-  # このリポジトリの実際の慣習を数えると、`> "$file"` のような引用符付き
-  # ターゲットへのリダイレクトはスペースありが多数派（16/18）な一方、
-  # `2>/dev/null` 系のリテラルパスへのリダイレクトはスペースなしが
-  # 全会一致（19/19）、ヒアドキュメント区切り記号も全会一致でスペースなし
-  # （2/2）。-sr はターゲットの種類を区別できない一律オプションのため、
-  # 有効化すると多数派16件を直すために全会一致の21件を崩すことになり、
-  # 総体としては無効化した方がリポジトリの既存スタイルをより多く保持できる
+  # -sr（リダイレクト演算子の後にスペース）は不採用。`> "$file"` はスペースあり、
+  # `2>/dev/null` やヒアドキュメントはスペースなしがこのリポジトリの慣習で、
+  # -sr はこの 2 つを区別できない
   settings.formatter.shfmt.options = lib.mkAfter [
     "-ci"
     "-bn"
@@ -102,22 +84,19 @@
     # なので、中の LoupedeckPackage.yaml を整形すると drift 扱いになる
     "config/loupedeck/**"
 
-    # ROADMAP.md（Phase 3-2, l.328-329, l.419）記載の「アプリが書き戻す
-    # 要注意 5 件」。home-manager の mkOutOfStoreSymlink でリポジトリ内の
+    # アプリが書き戻す設定ファイル。home-manager の mkOutOfStoreSymlink でリポジトリ内の
     # ファイルへ直接シンボリックリンクしているため、アプリの通常動作
     # （設定変更・キャッシュ更新）がそのままリポジトリを書き換える。
     # 整形しても次のアプリ起動で崩れ、CI が理由もなく赤くなるため除外する。
-    #   - karabiner.json / lazy-lock.json → 拡張子 *.json exclude で既にカバー済み
-    #   - flake.lock → enableDefaultExcludes の "*.lock" で既にカバー済み
-    #   - 以下2件は toml/yaml のため個別に除外が必要
+    # （karabiner.json / lazy-lock.json は *.json、flake.lock は既定の *.lock で除外済み）
     "codex/config.toml"
     "config/mise/config.toml"
     # 会社用 Codex も CLI が設定を書き戻すため、個人用と同じ扱いにする。
     "codex-work/config.toml"
-    # gh 自身が書き込む設定ファイル（上記5件と同じ理由で追加）
+    # gh 自身が書き込む設定ファイル（上と同じ理由）
     "config/gh/config.yml"
 
-    # sops で暗号化した秘匿ファイル（Phase 4-5）。yamlfmt によるインデント・
+    # sops で暗号化した秘匿ファイル。yamlfmt によるインデント・
     # 改行の書き換えで暗号値のバイト列に予期しない影響が出るのを避けるため、
     # フォーマッタの対象から外す（内容は sops 自身の出力レイアウトを正とする）
     "config/nix/secrets/**"

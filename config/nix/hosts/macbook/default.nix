@@ -2,12 +2,12 @@
 {
   # MacBook Pro（メイン開発機）のホスト定義。
   # このファイルは hostSpec と目次（imports）のみ。実体は機能群ごとのファイルに分割:
-  #   homebrew.nix — cask 13 個 + brew 残留 formula（棚卸しは PHASE-3-2-BREW-INVENTORY.md）
+  #   homebrew.nix — cask + brew 残留 formula（棚卸しは PHASE-3-2-BREW-INVENTORY.md）
   #   packages.nix — MBP 固有 CLI（棚卸しは PHASE-3-2-CLI-INVENTORY.md）
   #   dotfiles.nix — MBP 固有の設定配線と、アプリが書き込む設定の drift 保護
   #   aerospace.nix — AeroSpace 常用に必要な macOS defaults
-  #   security.nix — Touch ID sudo と loginwindow / screensaver（Phase 4-8）
-  #   nix-builders.nix — hermes を distributed build のビルドマシンに登録（Phase 4-1）
+  #   security.nix — loginwindow / screensaver
+  #   nix-builders.nix — hermes を distributed build のビルドマシンに登録
   #   nix-gc.nix — Nix store の自動 GC（hermes と同一設定）
   #   hermes-dashboard.nix — Mac mini の dashboard への SSH トンネル
   #   remote-access.nix — モバイルからの接続に使う Tailscale
