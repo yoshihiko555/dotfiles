@@ -1,6 +1,7 @@
 -- キーの割り当てはここに集める。Ghostty+herdr と同じ操作にする。
 -- Rex の既定は基本そのまま使い、Ghostty+herdr と食い違う Cmd+1..9（Rex は全セッション通しの番号）、
--- Cmd+Shift+W（Rex はウィンドウを閉じる）、Cmd+R（Rex はセッションの再読み込み）だけ差し替える。
+-- Cmd+Shift+W（Rex はウィンドウを閉じる）、Cmd+R（Rex はセッションの再読み込み）、
+-- Cmd+N（Rex はセッションの名前を自動で付ける）だけ差し替える。
 -- Cmd+D / Cmd+Shift+D / Cmd+T / Cmd+W / Cmd+= / Cmd+- / Cmd+0 は既定が Ghostty+herdr と同じなので足さない。
 -- 言葉の対応: herdr のワークスペース = Rex のセッション、タブ = タブ（Rex の window）、ペイン = ペイン（Rex の block）
 local move = require("config.move")
@@ -13,6 +14,7 @@ end
 rex.bind("cmd+shift+w", "session_close_checked")
 rex.bind("cmd+s", "client.sidebar.toggle")
 rex.bind("cmd+r", "client.config.reload")
+rex.bind("cmd+n", "session_new_here")
 rex.bind("alt+enter", "client.window.fullscreen.toggle")
 rex.bind("alt+;", "pane.zoom")
 rex.bind("ctrl+shift+g", "lazygit_float")
@@ -60,7 +62,7 @@ local PREFIX = {
   { "shift+/", "client.key_hints.show" },
   { "s", "client.settings" },
   { "shift+r", "client.config.reload" },
-  { "shift+n", "session.new" },
+  { "shift+n", "session_new_here" },
   { "shift+w", "session.rename" },
   { "shift+d", "session_close_checked" },
   { "h", "pane.focus.left", nav = false },
