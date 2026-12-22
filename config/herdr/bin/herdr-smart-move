@@ -10,8 +10,7 @@
 
 set -euo pipefail
 
-# type = "shell" のデタッチ実行は PATH が最小で /opt/homebrew/bin が入らず、
-# herdr / jq / fzf が見つからずに exit 127 になる。ここで補う。
+# type = "shell" のデタッチ実行は PATH が最小で、herdr のある /opt/homebrew/bin が入らず exit 127 になるため補う。
 # herdr 自身の場所は HERDR_BIN_PATH がペインに渡されていればそれを使う。
 if [ -n "${HERDR_BIN_PATH:-}" ]; then
   PATH="$(dirname "$HERDR_BIN_PATH"):$PATH"
@@ -37,8 +36,7 @@ fail() {
 }
 
 # 第1引数は移動なら left/right/up/down、リサイズなら resize-left などの
-# resize- 接頭辞つき。tmux 側は Alt+HJKL が移動、Alt+Shift+HJKL がリサイズで、
-# どちらも is_vim 判定を通していたので、ここでも同じ 1 本で両方を扱う。
+# resize- 接頭辞つき。どちらも同じ is_vim 判定を通す。
 ARG="${1:-}"
 MODE="move"
 DIRECTION="$ARG"
@@ -78,20 +76,12 @@ fi
 
 info=$(herdr pane process-info --pane "$PANE_ID" 2>&1) || fail "process-info に失敗しました (pane=${PANE_ID}): ${info}"
 
-# tmux 版の正規表現 `(\S+\/)?g?(view|n?vim?x?)(diff)?$` を移植。
-#  - foreground_processes には caffeinate のような無関係プロセスも
-#    混在しうる (実例: [{"name":"caffeinate",...},{"name":"claude",...}])
-#    ため、配列を走査し「いずれか1つでも vim/nvim 系か」で判定する
-#    (any)。tmux 側もフォアグラウンドプロセスグループ全体を見る
-#    想定のため、この広さは元の意図と一致する。
-#  - cmdline は引数付きの文字列 (`/path/to/nvim --cmd ...`) で
-#    末尾アンカー `$` が意味を成さなくなるため使わない
-#    (実機検証で cmdline に引数が入ることを確認済み)。
-#  - name (ps の comm 相当) と argv0 (シンボリックリンク経由の
-#    起動名。例: vi→nvim) の両方を見る。どちらか一方が一致すれば vim 系とみなす。
-#  - パス接頭辞は tmux の `\S+\/` (スラッシュを含む貪欲マッチ) に
-#    合わせて `.*\/` とし、複数階層のパス (例: /opt/homebrew/bin/) も
-#    1つのグループでマッチできるようにしている。
+# 判定は tmux の smart-splits.conf の正規表現に合わせる。
+#  - foreground_processes には caffeinate のような無関係プロセスも混在しうるため、
+#    いずれか 1 つでも vim / nvim 系なら真とする
+#  - cmdline は引数が付いて末尾アンカー `$` が効かないため使わない
+#  - name と argv0 (シンボリックリンク経由の起動名。例: vi→nvim) の両方を見る
+#  - パス接頭辞は `.*/` とし、複数階層のパス (例: /opt/homebrew/bin/) にも一致させる
 is_vim=$(printf '%s' "$info" | jq -r '
   def is_vim_name(s): (s // "") | test("^(.*/)?g?(view|n?vim?x?)(diff)?$"; "i");
   any(.result.process_info.foreground_processes[]?; is_vim_name(.name) or is_vim_name(.argv0))
@@ -101,12 +91,8 @@ if [ "$is_vim" = "true" ]; then
   herdr pane send-keys "$PANE_ID" "$SEND_KEY" >/dev/null 2>&1 \
     || fail "send-keys に失敗しました (pane=${PANE_ID}, key=${SEND_KEY})"
 elif [ "$MODE" = "resize" ]; then
-  # tmux の resize_mode は h/j/k/l が 5 桁、H/J/K/L が 1 桁の 2 段階だった。
-  # herdr の resize_mode (prefix+r) は 1 段階しかなく、大文字は効かない（実測）。
-  # そこで prefix+r を粗い方（既定の刻み＝タブ幅の約 5%）として使い、
-  # この Alt+Shift+HJKL を細かい方に割り当てる。
-  # --amount はタブ全体の幅に対する割合（実測: 幅246のタブで 0.01 → +3 桁）。
-  # 0.004 で約 1 桁となり tmux の H/J/K/L 相当になる。
+  # 粗いリサイズは herdr の prefix+r（1 段階のみ）に任せ、Alt+Shift+HJKL は細かい方に使う。
+  # --amount はタブ全体の幅に対する割合で、0.004 が約 1 桁にあたる。
   herdr pane resize --pane "$PANE_ID" --direction "$DIRECTION" --amount "${HERDR_RESIZE_FINE:-0.004}" >/dev/null 2>&1 \
     || fail "resize に失敗しました (pane=${PANE_ID}, direction=${DIRECTION})"
 else

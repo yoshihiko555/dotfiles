@@ -156,7 +156,6 @@ overlay0 = "#545c7e"
 # アクティブペインの枠やハイライトの色
 accent = "#82aaff"
 
-# 状態表示を色の点ではなく記号にする
 status_indicators = "symbols"
 
 # スクロールバーは出さない（横 1 桁を内容に回す）
@@ -165,7 +164,6 @@ pane_scrollbars = false
 # Cmd+T で新規タブを作るときに名前を聞かない（名前は herdr-automatic-rename が付ける）
 prompt_new_tab_name = false
 
-# 検出したエージェント名（claude / codex 等）をペイン境界に表示する
 show_agent_labels_on_pane_borders = true
 
 # タブバー右: リポジトリ/ワークツリー名 + 日時。command 型は色を付けられないので区切り文字で見分ける

@@ -232,7 +232,7 @@ fetch_agents_raw() {
 # 表示名は herdr 本体の UI と同じ番号を前置した "番号:リポジトリ名"（例: "1:dotfiles"）。
 # herdr は git リポジトリ配下で開いたワークスペースに repo 名の label を自動で付けるため、
 # これで ws 列がリポジトリ名になる。取得に失敗した場合や label が無いワークスペースは
-# マップに載せず、呼び出し側が従来どおり workspace_id を表示する。
+# マップに載せず、呼び出し側が workspace_id を表示する。
 fetch_workspace_map() {
   local raw
   if ! raw="$(herdr workspace list 2>/dev/null)" || [ -z "$raw" ]; then
@@ -650,7 +650,7 @@ cmd_focus() {
   fi
 }
 
-# a / d 共通: 画面への結果表示 + ログ追記 + Enter 待ち
+# a / d 共通: 結果をログに追記する
 # $1=操作名(承認/拒否) $2=結果 $3=pane_id $4=kind $5=status $6=title $7=key(空可) $8=note
 _report_and_log() {
   local action="$1" result="$2" pane_id="$3" kind="$4" status="$5" title="$6" key="$7" note="$8"
@@ -800,7 +800,6 @@ cmd_deny() {
 # ---- メイン TUI ----
 
 main_tui() {
-  # herdr サーバーに疎通できるか事前確認（読み取りのみ）
   if ! herdr agent list >/dev/null 2>&1; then
     err "herdr agent list に疎通できませんでした。herdr サーバーが起動しているか確認してください。"
     exit 1

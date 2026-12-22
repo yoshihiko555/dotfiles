@@ -6,7 +6,7 @@ theme = TokyoNight Moon
 # （JPEG は暗部が階調割れする）。元画像は config/wezterm/background.jpg。WezTerm の見た目に合わせた変換式:
 #   magick ../wezterm/background.jpg -colorspace sRGB -channel R -fx "u*0.498-5.69/255" \
 #     -channel G -fx "u*0.505-5.90/255" -channel B -fx "u*0.509-6.49/255" +channel background.png
-# 現在の background.png は式より少し明るい（平均 28,37,47。式どおりなら 17,28,40）。
+# 現在の background.png は式どおりに作ったものより少し明るい。
 background-image="background.png"
 background-image-fit= cover
 # WezTerm と同じ左上基準（既定の center だと見える範囲がずれる）

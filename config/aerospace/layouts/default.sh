@@ -3,7 +3,7 @@
 # 「app-id → move-node-to-workspace」ルールを、既に開いているウィンドウへ一括適用する。
 # AeroSpace 起動前から開いていたウィンドウを揃え直すため after-startup-command から呼ぶ。
 #
-# 対応表は aerospace.toml だけを正とする（2026-09-30 にスクリプト内の重複表を廃止）。
+# 対応表は aerospace.toml だけを正とする。
 # 次のブロックは起動時に評価できないため対象外にする:
 #   - if.app-id 以外の条件（if.window-title-regex-substring 等）を持つブロック
 #   - run に move-node-to-workspace を含まないブロック（floating 化など）
@@ -42,7 +42,7 @@ list_rules() {
 
 windows=$("$AEROSPACE" list-windows --all --format '%{window-id}|%{app-bundle-id}|%{workspace}') || exit 1
 
-# app-id は完全一致で照合する（旧実装の grep -F は前方一致する別アプリも巻き込んだ）。
+# app-id は完全一致で照合する（前方一致する別アプリを巻き込まないため）。
 # 既に目的の WS にいるウィンドウは動かさない（起動直後の無駄な再描画を減らす）。
 moves=$(awk -F'|' '
   NR == FNR { if (!($1 in target)) target[$1] = $2; next }

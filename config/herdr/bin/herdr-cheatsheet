@@ -555,8 +555,7 @@ add_topic_file() {
   add_entry "$tool" "${title:-$(basename "$path" .md)}" "$path" 1 "$line_count"
 }
 
-# 最初に herdr を並べ、起動直後から現在の主要キーを確認できるようにする
-# (tmux-cheatsheet-preview が tmux を最初に並べていたのと同じ発想)。
+# 最初に herdr を並べ、起動直後から現在の主要キーを確認できるようにする。
 add_sectioned_file "$HERDR_MD" "herdr"
 if [ -f "$CONFIG_HOME/herdr/docs/CHEATSHEET.md" ]; then
   add_sectioned_file "$CONFIG_HOME/herdr/docs/CHEATSHEET.md" "herdr"
@@ -657,7 +656,7 @@ with open(out_path, "w", encoding="utf-8") as f:
     json.dump(entries, f, ensure_ascii=False)
 PYEOF
 
-# fzf は子プロセスを $SHELL -c で起動する。zsh だと .zshenv を読んで 1 回 30ms ほど余計にかかるので bash に固定する。
+# fzf は子プロセスを $SHELL -c で起動する。zsh だと .zshenv を読んで遅くなるので bash に固定する。
 # 一致位置を戻す処理は一覧の移動のたびに走るため、画面を止めない bg-transform で呼ぶ。
 "$SCRIPT_PATH" --filter "" | fzf \
   --with-shell='bash -c' \

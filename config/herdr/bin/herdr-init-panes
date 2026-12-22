@@ -10,8 +10,7 @@
 
 set -euo pipefail
 
-# type = "shell" のデタッチ実行は PATH が最小で /opt/homebrew/bin が入らず、
-# herdr / jq / fzf が見つからずに exit 127 になる。ここで補う。
+# type = "shell" のデタッチ実行は PATH が最小で、herdr のある /opt/homebrew/bin が入らず exit 127 になるため補う。
 # herdr 自身の場所は HERDR_BIN_PATH がペインに渡されていればそれを使う。
 if [ -n "${HERDR_BIN_PATH:-}" ]; then
   PATH="$(dirname "$HERDR_BIN_PATH"):$PATH"
@@ -86,7 +85,6 @@ if [ -z "$CWD" ]; then
   exit 1
 fi
 
-# GHQ リポジトリ配下チェック
 ghq_root="$HOME/ghq/"
 case "$CWD" in
   "$ghq_root"*) ;;
@@ -96,7 +94,6 @@ case "$CWD" in
     ;;
 esac
 
-# 二重起動防止: フォアグラウンドプロセスがシェル1つだけでないペインがあれば中止
 for pid in "${pane_ids[@]}"; do
   info=$(herdr pane process-info --pane "$pid" 2>&1) || {
     echo "herdr-init-panes: pane process-info に失敗しました (${pid}): ${info}" >&2
@@ -113,7 +110,6 @@ for pid in "${pane_ids[@]}"; do
   fi
 done
 
-# 全ペインを同じディレクトリに移動 (pane0 以外)
 for idx in "${!pane_ids[@]}"; do
   [ "$idx" -eq 0 ] && continue
   herdr pane run "${pane_ids[$idx]}" "cd '${CWD}'" >/dev/null
@@ -121,16 +117,13 @@ done
 
 case "$pane_count" in
   2)
-    # pane0=nvim, pane1=free
     herdr pane run "${pane_ids[0]}" "nvim" >/dev/null
     ;;
   3)
-    # pane0=nvim, pane1=claude, pane2=free
     herdr pane run "${pane_ids[0]}" "nvim" >/dev/null
     herdr pane run "${pane_ids[1]}" "claude" >/dev/null
     ;;
   4)
-    # pane0=claude, pane1=codex, pane2=free, pane3=free
     herdr pane run "${pane_ids[0]}" "claude" >/dev/null
     herdr pane run "${pane_ids[1]}" "codex" >/dev/null
     ;;

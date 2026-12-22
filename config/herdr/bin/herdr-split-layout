@@ -8,8 +8,7 @@
 
 set -euo pipefail
 
-# type = "shell" のデタッチ実行は PATH が最小で /opt/homebrew/bin が入らず、
-# herdr / jq / fzf が見つからずに exit 127 になる。ここで補う。
+# type = "shell" のデタッチ実行は PATH が最小で、herdr のある /opt/homebrew/bin が入らず exit 127 になるため補う。
 # herdr 自身の場所は HERDR_BIN_PATH がペインに渡されていればそれを使う。
 if [ -n "${HERDR_BIN_PATH:-}" ]; then
   PATH="$(dirname "$HERDR_BIN_PATH"):$PATH"

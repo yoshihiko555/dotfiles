@@ -54,7 +54,7 @@ class DefaultLayoutTest(unittest.TestCase):
             # ルールの無いアプリ・floating 化だけのルールは対象外。
             {"id": 6, "app": "com.anthropic.claudefordesktop", "ws": "S2"},
             {"id": 7, "app": "com.electron.aqua-voice", "ws": "S2"},
-            # 前方一致する別アプリを巻き込まない（旧実装の grep -F 対策）。
+            # 前方一致する別アプリを巻き込まない。
             {"id": 8, "app": "com.apple.mail.extra", "ws": "S2"},
         ]
         self.assertEqual(self.run_layout(windows), [

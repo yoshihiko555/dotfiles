@@ -1,6 +1,4 @@
-# config-version = 2 の変更点は persistent-workspaces の扱いのみ。
-# v1 はキーバインドの右辺からワークスペースを推論していたが（公式いわく error-prone）、
-# v2 では明示指定が必要になったため下で列挙する。
+# config-version = 2 では persistent-workspaces の明示指定が必要（v1 はキーバインドから推論していた）。
 config-version = 2
 
 after-login-command = []
@@ -11,7 +9,7 @@ start-at-login = true
 # （AeroSpace に sticky window が無いための回避策。詳細は scripts/follow-overlay.sh）
 exec-on-workspace-change = ['/bin/bash', '-c', '~/.config/aerospace/scripts/follow-overlay.sh']
 
-# ウィンドウが無くても残すワークスペース（v1 では自動推論されていた）
+# ウィンドウが無くても残すワークスペース
 persistent-workspaces = ['M1', 'M2', 'M3', 'M4', 'S1', 'S2', 'S3', 'S4', 'B1', 'B2', 'B3']
 
 default-root-container-layout = 'tiles'
@@ -35,29 +33,23 @@ ctrl-6 = 'workspace S3'
 ctrl-7 = 'workspace B1'
 ctrl-8 = 'workspace B2'
 ctrl-9 = 'workspace M4'
-# S4 / B3 は 2026-09-30 に追加。既存の並びを崩さないよう空いているキーへ割り当てた。
-# 数字キーが足りないため B3 は ctrl-shift-1（元はレイアウトプリセット）を使う。
+# 既存の並びを崩さないよう空いているキーを使う。数字キーが足りないため B3 は ctrl-shift-1。
 ctrl-0 = 'workspace S4'
 ctrl-shift-1 = 'workspace B3'
 
-# 同じモニター内でワークスペースを左右に巡回（2026-09-02 追加）
-# macOS の「スペースを左右に移動」（ctrl-←/→）の操作感を再現するもの。
-# その ctrl-←/→ は symbolichotkeys 79/81 を無効化済みなので空いている。
+# 同じモニター内でワークスペースを左右に巡回（macOS の ctrl-←/→ の操作感に合わせる）
+# macOS 側の ctrl-←/→ は symbolichotkeys 79/81 で無効化済み。
 # Karabiner の ctrl-b/f → ←/→ 変換は ctrl を落として素の矢印を送るため、
 # ターミナルでの ctrl-b / ctrl-f が誤ってここに当たることはない。
-# 標準の `workspace next|prev` は全 WS をアルファベット順に回り
-# 3 回押すごとにフォーカスが別モニターへ飛ぶため、スクリプトで
-# 「今いるモニターの WS だけ」に絞っている（詳細は scripts/workspace-cycle.sh）。
+# 標準の `workspace next|prev` は全 WS をアルファベット順に回り別モニターへ飛ぶため、スクリプトで絞る。
 # BTT のトラックパッドスワイプからも同じスクリプトを呼ぶ。
 ctrl-left = 'exec-and-forget ~/.config/aerospace/scripts/workspace-cycle.sh prev'
 ctrl-right = 'exec-and-forget ~/.config/aerospace/scripts/workspace-cycle.sh next'
 
-# アクティブなウィンドウを指定ワークスペースへ移動（2026-09-02 追加）
-# キー割り当ては上の workspace 切替（ctrl-N）と同じ並びに揃えている。
+# アクティブなウィンドウを指定ワークスペースへ移動（並びは上の ctrl-N と同じ）
 # --focus-follows-window は意図的に付けていない。ウィンドウだけ退避して
 # 今の画面で作業を続けたいため（モニター移動の alt-shift-←/→ とは方針が異なる）。
 # ctrl-cmd-数字 は macOS 標準・herdr / Ghostty / tmux / WezTerm / Karabiner のいずれも未使用。
-# 当初は ctrl-alt-N だったが、2026-09-30 に ctrl-cmd-N へ変更。
 ctrl-cmd-1 = 'move-node-to-workspace M1'
 ctrl-cmd-2 = 'move-node-to-workspace M2'
 ctrl-cmd-3 = 'move-node-to-workspace M3'
@@ -70,25 +62,21 @@ ctrl-cmd-9 = 'move-node-to-workspace M4'
 ctrl-cmd-0 = 'move-node-to-workspace S4'
 # B3（OrbStack）は自動配置ルールで入るため、送るキーは設けていない。
 
-# ウィンドウを隣のモニターへ移動（BetterTouchTool から移管、2026-09-02）
-# BTT 版はウィンドウを物理的に動かすだけで AeroSpace のワークスペース把握とズレるため、
-# こちらへ寄せた。BTT 側の同キー設定は削除すること（両方生きていると二重に発火する）。
-# 最大化・左右半分スナップは AeroSpace に相当機能が無いため BTT に残している。
+# ウィンドウを隣のモニターへ移動
+# BTT 側に同じキーの設定が有効なまま残っていると二重に発火するので、無効にしておくこと。
 # 物理配置は左から 本体 → メイン DELL → サブ DELL。
 # next/prev はトレイアイコンの並び順で物理方向と一致しないため left/right を使う。
 # --focus-follows-window が無いとフォーカスが元のワークスペースに残り、
 # 続けて押したときに別のウィンドウが動いてしまう。
-# --wrap-around は端で止まらず反対側へ回り込む（BTT 版の挙動に合わせる）。
+# --wrap-around は端で止まらず反対側へ回り込む。
 alt-shift-left = 'move-node-to-monitor --focus-follows-window --wrap-around left'
 alt-shift-right = 'move-node-to-monitor --focus-follows-window --wrap-around right'
 
-# アクティブなウィンドウをワークスペース全域に広げる（トグル、2026-09-02 追加）
-# 同じアプリの別ウィンドウ（Chrome のプロファイル別など）が分割表示されたときに、
-# 見たい方だけ一時的に広げる用途。BTT の alt-↑（最大化）から移管したため、
-# BTT 側の同キー設定は削除すること（両方生きていると二重に発火する）。
+# アクティブなウィンドウをワークスペース全域に広げる（トグル）
+# BTT 側に同じキー（alt-↑）の設定が有効なまま残っていると二重に発火するので、無効にしておくこと。
 # Karabiner の ctrl-p → ↑ 変換により ctrl-alt-p でも同じバインドが発火する。
-# 仕様: 同じワークスペース内の別ウィンドウにフォーカスを移すと自動的に解除される
-# （AeroSpace 公式ドキュメント記載）。常に片方を広く使いたいなら下の accordion を使う。
+# 仕様: 同じワークスペース内の別ウィンドウにフォーカスを移すと自動的に解除される。
+# 常に片方を広く使いたいなら下の accordion を使う。
 alt-up = 'fullscreen'
 
 # 分割の仕方を tiles ⇄ accordion で切り替える（トグル）
@@ -99,8 +87,6 @@ ctrl-alt-a = 'layout accordion tiles'
 
 ctrl-alt-s = 'layout --root horizontal vertical'
 
-# レイアウトプリセットのキー（ctrl-shift-1 = default.sh / ctrl-shift-2 = dev.sh）は
-# 2026-09-30 に廃止。default.sh は after-startup-command からのみ実行する。
 
 # アプリを問わず、新規ウィンドウの移動先 WS を枚数に応じて整列する。
 # 後続の floating / move ルールも実行し、スクリプト側で反映を待つ。
@@ -110,8 +96,8 @@ run = ['exec-and-forget /bin/bash ~/.config/aerospace/scripts/auto-grid.sh']
 
 # オーバーレイ系アプリをタイル管理から除外
 # Aqua Voice の音声入力オーバーレイがタイルに組み込まれてリサイズされるのを防ぐ。
-# 注意: これはタイリングエンジンからの除外のみで、ワークスペース束縛は解けない
-# （2026-09-02 に実測で確認）。ワークスペースをまたいで見え続けさせる処理は
+# 注意: これはタイリングエンジンからの除外のみで、ワークスペース束縛は解けない。
+# ワークスペースをまたいで見え続けさせる処理は
 # exec-on-workspace-change → scripts/follow-overlay.sh が担当する。
 [[on-window-detected]]
 if.app-id = 'com.electron.aqua-voice'
@@ -124,7 +110,7 @@ run = ['layout floating']
 #   S 系（サブ DELL）  = 参照・開発・雑務
 #   B 系（本体）       = コミュニケーション
 #
-# Claude Desktop は意図的にルールを持たない（開いた場所に留める、2026-09-02）
+# Claude Desktop は意図的にルールを持たない（開いた場所に留める）
 
 # --- M 系: メイン DELL ---
 [[on-window-detected]]
@@ -139,7 +125,6 @@ run = ['move-node-to-workspace M2']
 if.app-id = 'com.github.wez.wezterm'
 run = ['move-node-to-workspace M3']
 
-# Ghostty: 2026-09-23 に常用端末を WezTerm から移行（docs/adr/ADR-20260922-0001）。WezTerm と同じ枠
 [[on-window-detected]]
 if.app-id = 'com.mitchellh.ghostty'
 run = ['move-node-to-workspace M3']
@@ -164,17 +149,14 @@ run = ['move-node-to-workspace S2']
 if.app-id = 'com.TablePro'
 run = ['move-node-to-workspace S2']
 
-# S3: Finder（2026-09-30 追加）
-# ルールが無いとフォーカス中の WS（開発中は S2 が多い）に溜まっていくため専用枠にした。
+# S3: Finder 専用。ルールが無いとフォーカス中の WS（開発中は S2 が多い）に溜まっていくため。
 [[on-window-detected]]
 if.app-id = 'com.apple.finder'
 run = ['move-node-to-workspace S3']
 
 # S4: 雑アプリ・一時ウィンドウ
-# 元は本体側の B3 → S3 に置いていた（2026-09-02 に本体からサブ DELL へ移設）。
-# 2026-09-30 に S3 を Finder に譲り S4 へ移した。
 # ルールの無いアプリをまとめて S4 へ送る catch-all は意図的に置かない
-# （開いたウィンドウが目の前に出ず、ダイアログ類も飛ぶため。2026-03-20 にも一度撤回済み）。
+# （開いたウィンドウが目の前に出ず、ダイアログ類も飛ぶため）。
 [[on-window-detected]]
 if.app-id = 'com.apple.systempreferences'
 run = ['move-node-to-workspace S4']
@@ -210,14 +192,12 @@ run = ['move-node-to-workspace B2']
 if.app-id = 'com.cron.electron'
 run = ['move-node-to-workspace B2']
 
-# B3: 開発用の常駐ツール（2026-09-30 追加）
-# 2026-09-02 に廃止した旧 B3（雑アプリ）とは別用途で再設。
+# B3: 開発用の常駐ツール
 [[on-window-detected]]
 if.app-id = 'dev.kdrag0n.MacVirt'
 run = ['move-node-to-workspace B3']
 
 # ルールにないアプリは現在フォーカス中のワークスペースに留まる
-# (catch-all の move を削除し、デフォルト動作に任せる)
 
 # モニター固定
 # 1 = Built-in Retina Display (Mac本体)

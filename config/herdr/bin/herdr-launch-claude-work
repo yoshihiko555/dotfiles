@@ -10,8 +10,7 @@
 
 set -euo pipefail
 
-# type = "shell" のデタッチ実行は PATH が最小で /opt/homebrew/bin が入らず、
-# herdr / jq が見つからずに exit 127 になる。ここで補う。
+# 起動元の PATH に herdr のある /opt/homebrew/bin が入らないと exit 127 になるため補う。
 # herdr 自身の場所は HERDR_BIN_PATH がペインに渡されていればそれを使う。
 if [ -n "${HERDR_BIN_PATH:-}" ]; then
   PATH="$(dirname "$HERDR_BIN_PATH"):$PATH"
@@ -19,8 +18,7 @@ fi
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export PATH
 
-# type = "shell" はデタッチ実行のため stderr がどこにも出ない。
-# 失敗した理由が分からないと「押したのに何も起きない」になるので、
+# Loupedeck から起動すると stderr を見る場所が無く「押したのに何も起きない」になるので、
 # 異常終了時は必ず herdr のトースト通知に出す。
 _notify_fail() {
   herdr notification show "$(basename "$0")" --body "$1" >/dev/null 2>&1 || true

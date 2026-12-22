@@ -50,9 +50,8 @@ done < <(sort -t '|' -k1,1n <<<"$windows")
 count=${#ids[@]}
 ((count >= 2 && count <= 4)) || exit 0
 
-# 整列コマンドは 1 回の eval にまとめて送る（2026-09-30）。
-# AeroSpace は CLI 呼び出しごとに画面を再配置するため、コマンドを個別に送ると
-# 途中経過（一列に並ぶ・縦に積まれる等）がそのまま描画されてガチャガチャ動いていた。
+# 整列コマンドは 1 回の eval にまとめて送る。AeroSpace は CLI 呼び出しごとに画面を再配置するため、
+# 個別に送ると途中経過がそのまま描画される。
 # eval 内の `;` は失敗しても後続を実行し、再配置は最後に 1 回だけ行われる。
 cmds=("flatten-workspace-tree --workspace $workspace"
   "layout --workspace $workspace --root h_tiles")

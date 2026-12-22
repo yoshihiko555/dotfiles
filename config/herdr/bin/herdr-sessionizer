@@ -2,7 +2,7 @@
 # herdr-sessionizer — GHQ プロジェクト picker（prefix+f）
 #
 # 候補は scripts/repo-list.sh（ghq list + 各リポジトリの .worktrees/*）。
-# 開いているかは herdr worktree list の open_workspace_id で判定する（label も cwd も重複しうるため）。
+# 開いているかの判定は herdr worktree open に任せる（label も cwd も重複しうるため自前で照合しない）。
 # worktree は herdr worktree open で開き、herdr のワークツリー管理に登録する。
 
 set -euo pipefail
@@ -30,8 +30,8 @@ if [ ! -f "$REPO_LIST" ]; then
   exit 1
 fi
 
-# "(current)" マーカーはあくまで表示上のヒント。重複判定には使わない
-# (判定は選択後に herdr worktree list の open_workspace_id で行う)。
+# "(current)" マーカーは表示上のヒントで、重複判定には使わない
+# (判定は選択後の herdr worktree open に任せる)。
 current_cwd=""
 if cur_json=$(herdr pane current --current 2>/dev/null); then
   current_cwd=$(printf '%s' "$cur_json" | jq -r '.result.pane.cwd // empty')
@@ -77,17 +77,12 @@ else
   repo_root="$path"
 fi
 
-# 重複判定は herdr 自身に任せる。`herdr worktree open` は応答に already_open を
-# 返し、既に開いていればそのワークスペースへフォーカスする。
-# 当初 `herdr worktree list` の open_workspace_id を使う設計にしていたが、
-# そのフィールドは実在しなかった（返るのは branch/is_bare/is_detached/
-# is_linked_worktree/is_prunable/label/path の 7 つだけ）。
+# 重複判定は herdr 自身に任せる。既に開いていれば `herdr worktree open` が
+# そのワークスペースへフォーカスする。
 #
-# worktree list は主チェックアウト（.worktrees 配下でない本体）も含むため、
-# 通常のリポジトリでも worktree open で扱える。両方を同じ経路にする。
+# 主チェックアウトも worktree open で開けるため、通常のリポジトリも同じ経路にする。
 #
-# 注意: --path と --branch は排他（usage の (--path PATH | --branch NAME)）。
-# 両方渡すと usage エラーになり、popup だと即閉じて「何も起きない」ように見える。
+# 注意: --path と --branch は排他なので同時に渡さない。
 if ! open_out=$(herdr worktree open --cwd "$repo_root" --path "$path" --label "$session_name" --focus 2>&1); then
   echo "herdr-sessionizer: herdr worktree open に失敗しました" >&2
   echo "$open_out" >&2
