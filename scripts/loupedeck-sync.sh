@@ -48,9 +48,9 @@ tree_hash() {
     cd "$1" \
       && find . -type f ! -name .DS_Store -print0 \
       | sort -z \
-        | xargs -0 "$SHASUM" -a 256 \
-        | "$SHASUM" -a 256 \
-        | cut -d' ' -f1
+      | xargs -0 "$SHASUM" -a 256 \
+      | "$SHASUM" -a 256 \
+      | cut -d' ' -f1
   )
 }
 
