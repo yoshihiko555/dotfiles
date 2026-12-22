@@ -7,7 +7,7 @@
 
 ## takt list の削除で squash merge 済みのブランチが残る問題
 
-`takt-list-delete-squashed-branch.patch` は takt 0.75.0 向けの暫定修正（0.78.0 でもそのまま当たる）。
+`takt-list-delete-squashed-branch.patch` は takt 0.75.0 向けの暫定修正（0.82.0 でもそのまま当たる。上流は未修正）。
 `hosts/macbook/packages.nix` の `taktPackage` で `postInstall` から適用する。
 ビルド済みの `dist/*.js` を対象にするため `patches =` ではなく `postInstall` で当てる。
 
