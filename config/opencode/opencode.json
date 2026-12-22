@@ -5,7 +5,7 @@
       "claude-mem": {
         "type": "local",
         "command": [
-          "/Users/yoshihiko/.local/share/mise/shims/node",
+          "/Users/yoshihiko/.local/share/mise/installs/node/24.22.2/bin/node",
           "/Users/yoshihiko/.claude/plugins/marketplaces/thedotmack/plugin/scripts/mcp-server.cjs"
         ]
       }
