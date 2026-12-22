@@ -57,7 +57,17 @@ util.action{
         { layout = rex.layout.block{ flavor = util.shell, options = { cwd = path } } },
       },
     }))
-    -- アプリは作成の通知を受けてから新しいセッションを読み込むので、少し待ってから移る
+    -- 端末は 80×24 で作られ、移った時点で画面の大きさに変わる。zsh が最初のプロンプトを描く間と
+    -- 直後の遅延読み込み（zsh-defer）の間に大きさが変わると、starship の式がそのまま出るので、
+    -- 入力待ちになってから少し置いて移る
+    local block = created.initial_windows[1].block_ids[1]
+    rex.call("session.attach", { session_id = created.session_id })
+    for _ = 1, 60 do
+      local mode = rex.call(util.terminal .. ".input_mode",
+        { session_id = created.session_id, block_id = block, args = {} })
+      if mode and mode.canonical == false then break end
+      rex.exec({ "/bin/sleep", "0.05" })
+    end
     rex.exec({ "/bin/sleep", "0.3" })
     rex.client.queue("session.select", { session_id = created.session_id })
   end,
