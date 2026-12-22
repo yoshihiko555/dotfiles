@@ -19,7 +19,7 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 # このシェルの grep は ugrep ラッパーでエラーになることがあるため、
-# 収集ロジックでは常に /usr/bin/grep を絶対パスで呼ぶ（設計書の指示）。
+# 収集ロジックでは常に /usr/bin/grep を絶対パスで呼ぶ。
 GREP=/usr/bin/grep
 if [ ! -x "$GREP" ]; then
   log "エラー: /usr/bin/grep が見つかりません。"
@@ -120,14 +120,11 @@ git_last_modified() {
 log "=== フェーズA: 利用実績の集計テーブルを構築 ==="
 
 # ---- 利用実績の集計 ----------------------------------------------------
-# 対象: ~/.claude/projects/**/*.jsonl のうち直近30日更新分。
-# 注意: 一部の過去transcriptには「grep -o '<command-name>...' | uniq -c」の
-# ような集計結果テキストが tool_result としてそのまま埋め込まれているケースが
-# あり、素朴な文字列一致だと二重カウント（汚染）が発生する。実際の招待タグは
-# JSON文字列の先頭付近（"content":"<command-name>... または
-# </command-message>\n<command-name>...）にしか出現しないため、その位置に
-# アンカーして誤検出を除外する。Skillツール呼び出しは "id":"toolu_..." に
-# 続く形でしか本物が出現しないため、同様にアンカーする。
+# 注意: 過去の transcript には「grep -o '<command-name>...' | uniq -c」のような
+# 集計結果が tool_result に埋め込まれたものがあり、素朴な文字列一致だと二重に数える。
+# 本物の招待タグは JSON 文字列の先頭付近（"content":"<command-name>... または
+# </command-message>\n<command-name>...）に、本物の Skill ツール呼び出しは
+# "id":"toolu_..." の直後にしか出ないため、その位置にアンカーする。
 PROJECTS_DIR="$HOME/.claude/projects"
 FILELIST="$WORKDIR/jsonl_files.txt"
 : >"$FILELIST"
@@ -158,8 +155,7 @@ if [ "$FILE_COUNT" -gt 0 ]; then
   # toolu id で重複を除けない集計（スラッシュコマンド・subagent）では除外する。
   BLOB_LINE='^\{"type":"api-request-blob"'
 
-  # スラッシュコマンド: 本物の招待タグのみ（"content":"<command-name>... または
-  # </command-message>\n に続く <command-name>...）を対象にする。
+  # スラッシュコマンド: 本物の招待タグのみを対象にする。
   SLASHCMD_PAT='("content":"|</command-message>\\n)<command-name>/[^<]*</command-name>'
   tr '\n' '\0' <"$FILELIST" | xargs -0 "$GREP" -Eh "$SLASHCMD_PAT" 2>/dev/null \
     | "$GREP" -Ev "$BLOB_LINE" | "$GREP" -Eo "$SLASHCMD_PAT" \
@@ -324,7 +320,7 @@ if [ -d "$DOTFILES_ROOT/claude/hooks" ]; then
       "$relpath" "null" "false" "$lm" "整合性チェック: $perm_note"
   done < <(find "$DOTFILES_ROOT/claude/hooks" -maxdepth 1 -type f 2>/dev/null | sort)
 fi
-# claude/settings.json の hooks 定義（claude/hooks/ 以外を指すスクリプト）
+# claude/hooks/ 以外に置いた hook 用スクリプト（呼び出しは外してあり、復帰用に残している。ADR-20260924-0003）
 if [ -f "$DOTFILES_ROOT/claude/claude_message.sh" ]; then
   hookfile="$DOTFILES_ROOT/claude/claude_message.sh"
   relpath="${hookfile#"$DOTFILES_ROOT"/}"
@@ -336,9 +332,8 @@ if [ -f "$DOTFILES_ROOT/claude/claude_message.sh" ]; then
 fi
 
 # ---- A. dotfiles: context (shared/agents/*.md) ------------------------
-# 実際の配布経路を確認済み: core.md は Claude(@参照)/Codex/Gemini('task sync-agents'で
-# ~/.codex/AGENTS.md, ~/.gemini/AGENTS.md に連結生成)全てに使われる。diff-*.md は
-# 対応CLIのみ。
+# core.md・dev.md は Claude（@参照）と Codex / Gemini / pi（task sync-agents で連結生成）の
+# 全てに使われる。diff-*.md は対応 CLI のみ。
 declare_context() {
   local file="$1" name="$2" targets="$3"
   [ -f "$file" ] || return
@@ -379,7 +374,7 @@ fi
 
 # ---- A. dotfiles: MCP ---------------------------------------------------
 # 共通管理の利用先は clients.json、資産の実体は servers/ を参照する。
-# Codex 固有の直接登録は従来どおり config.toml から補う。
+# Codex 固有の直接登録は config.toml から補う。
 MCP_CLIENTS_JSON="$DOTFILES_ROOT/shared/mcp/clients.json"
 declare -a CLAUDE_MCP_NAMES=()
 declare -a CODEX_SHARED_MCP_NAMES=()
@@ -523,7 +518,7 @@ fi
 # ghq の <host>/<org> ディレクトリからスラッグ接頭辞を組み立てておく。
 # ~/.claude/projects のスラッグは実パスの "/" と "." を "-" に置換したもの
 # （例: /Users/yoshihiko/ghq/github.com/yoshihiko555/ → -Users-yoshihiko-ghq-github-com-yoshihiko555-）。
-# これを最長一致で剥がすことで、host/org が増えても memory の安定IDが repo 名だけになる。
+# これを先頭から剥がすことで、host/org が増えても memory の安定IDが repo 名だけになる。
 GHQ_SLUG_PREFIXES=()
 for orgdir in "$HOME"/ghq/*/*/; do
   [ -d "$orgdir" ] || continue
@@ -700,9 +695,8 @@ emit_unique_project_assets() {
     done <<<"$repos"
     local note=""
     [ "$count" -gt 1 ] && note="${count}リポジトリに重複"
-    # id のプレフィックスは設計書の例 (project:agent:code-reviewer) に合わせて
-    # "agent" のままにするが、出力契約のtype列挙は skill|subagent|command|... で
-    # "agent" が無いため、type フィールドだけ "subagent" に変換して出す。
+    # id のプレフィックスは "agent" のままにし、type フィールドだけ出力契約の列挙
+    # （skill|subagent|command|...）に合わせて "subagent" に変換する。
     local out_type="$type"
     [ "$type" = "agent" ] && out_type="subagent"
     case "$type" in

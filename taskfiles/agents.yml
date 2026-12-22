@@ -2,9 +2,6 @@
 version: "3"
 
 tasks:
-  # ====================
-  # Agent コンテキストファイル同期
-  # ====================
   sync-agents:
     desc: shared/agents/core.md + dev.md + diff-*.md から Codex/Gemini/pi の AGENTS.md を生成
     cmds:

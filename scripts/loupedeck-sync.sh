@@ -1,30 +1,27 @@
 #!/usr/bin/env bash
 # Loupedeck Live のプロファイルを repo と同期する。
 #
-#   Loupedeck Live は Logi Options+ 配下の LogiPluginService が管理しており、
-#   プロファイルの実体は
+#   プロファイルの実体は LogiPluginService（Logi Options+ 配下）が管理する
 #     ~/Library/Application Support/Logi/LogiPluginService/Applications/Loupedeck50/
-#   にアプリ別ディレクトリ（@_defaultmac / @_photoshop …）として置かれる。
-#   中身は JSON + アイコン PNG のみで、絶対パスやマシン固有 ID は含まない。
+#   のアプリ別ディレクトリ（@_defaultmac / @_photoshop …）。中身は JSON + アイコン PNG
+#   のみで、絶対パスやマシン固有 ID は含まない。
 #
-#   サービスは起動時にこのツリーを丸ごと書き戻す（内容はバイト一致）うえ、
-#   設定ファイルには「稼働中に編集するな」と明記されているため、symlink
-#   ではなく BTT と同じ snapshot 方式を採る。
+#   サービスが起動時にこのツリーを丸ごと書き戻し、稼働中の編集も禁止されているため、
+#   symlink ではなく snapshot 方式を採る。
 #
 #     export … 実機 → repo（config/loupedeck/Loupedeck50/ へ回収）
 #     apply  … repo → 実機（サービスを止めてツリーを差し替え、再起動）
 #     status … drift の有無だけ表示（task status 用）
 #
-#   apply は「参照ハッシュ（前回 apply 時の内容）と実機が一致する」ときだけ
-#   上書きする。GUI で編集した未回収の変更を switch で潰さないための安全弁で、
-#   drift 中は警告して抜ける。回収は task loupedeck-export。
+#   apply は参照ハッシュ（前回 apply 時の内容）と実機が一致するときだけ上書きする。
+#   GUI で編集した未回収の変更を switch で潰さないためで、drift 中は警告して抜ける。
+#   回収は task loupedeck-export。
 #
 #   秘匿情報を含む PluginSettings/*.dat（Spotify / Twitch 等のトークン）や
-#   LoupedeckSettings.ini は対象外。Loupedeck50 配下のプロファイルのみ扱う。
+#   LoupedeckSettings.ini は対象外。
 #
-#   回収先 config/loupedeck/ は .gitignore 済み。ボタンに設定した URL やマクロ
-#   内容など私的な情報が入るため public リポジトリには載せず、ローカルコピー
-#   として保持する（別マシンへ持ち込むときは手動でディレクトリごとコピー）。
+#   回収先 config/loupedeck/ は私的な情報（URL やマクロ内容）が入るため .gitignore 済みの
+#   ローカルコピー。別マシンへは手動でディレクトリごとコピーする。
 
 set -euo pipefail
 
@@ -41,8 +38,7 @@ service_label="com.logi.pluginservice.launch"
 RSYNC="${RSYNC:-rsync}"
 SHASUM="${SHASUM:-/usr/bin/shasum}"
 
-# ツリー全体の内容ハッシュ。相対パスと各ファイルの sha256 を並べて再度 sha256。
-# .DS_Store は Finder が勝手に作るので無視する。
+# ツリー全体の内容ハッシュ。.DS_Store は Finder が勝手に作るので無視する。
 tree_hash() {
   (
     cd "$1" \

@@ -27,7 +27,7 @@ tasks:
           label="$1"
           current="$2"
           reference="$3"
-          # 第4引数: 比較前に適用する jq フィルタ（dotfiles.nix の preserve と揃える）
+          # 第4引数: 比較前に適用する jq フィルタ（scripts/apply-managed-settings.sh の preserve と揃える）
           filter="${4:-.}"
           if [ ! -f "$current" ] || [ ! -f "$reference" ]; then
             echo "❌ $label: mutable file or reference is missing"

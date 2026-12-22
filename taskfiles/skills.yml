@@ -2,9 +2,7 @@
 version: "3"
 
 tasks:
-  # ====================
   # Skills 同期
-  # ====================
   sync-skills:
     desc: skills を追加・変更した後に Claude/Codex/Antigravity/pi のスキルリンクを同期
     cmds:
@@ -66,9 +64,7 @@ tasks:
         link_dir "$antigravity_only" "$antigravity_target" "../../../shared/skills/antigravity-only"
         link_dir "$pi_only" "$pi_target" "../../shared/skills/pi-only"
 
-  # ====================
   # 外部スキルの更新（gh skill で入れたもの）
-  # ====================
   skill-outdated:
     desc: gh skill で入れた共通スキルに新しいリリースがあるか確認（ファイルは変えない）
     cmds:

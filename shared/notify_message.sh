@@ -18,7 +18,6 @@ if [ -n "$PAYLOAD" ]; then
   fi
 fi
 
-# 直近メッセージが取れれば固定文の下に追加
 if [ -n "$LAST_MESSAGE" ] && [ "$LAST_MESSAGE" != "null" ]; then
   MESSAGE="${FIXED_MESSAGE}"$'\n'"${LAST_MESSAGE}"
 else
@@ -41,7 +40,6 @@ if [ -n "$SOUND_ARG" ]; then
   fi
 fi
 
-# 標準音 or 任意ファイルを再生（見つからなければ Glass にフォールバック）
 if [ -n "$SOUND_FILE" ] && [ -f "$SOUND_FILE" ]; then
   afplay "$SOUND_FILE" &
 else

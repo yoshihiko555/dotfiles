@@ -35,7 +35,7 @@ def initialize(target: Path) -> None:
     # 個別に用意した設定・スキルを上書きしない。変更前に衝突を確認する。
     for destination, source in links.items():
         if destination.exists() or destination.is_symlink():
-            # 旧コピー方式からは、内容を repo に回収済みの場合だけリンクへ移行する。
+            # 通常ファイルの設定は、内容を repo に回収済みの場合だけリンクへ置き換える。
             if destination == config and not destination.is_symlink() and destination.is_file():
                 if destination.read_bytes() == source.read_bytes():
                     continue

@@ -105,7 +105,6 @@ manage_mutable_json() {
       "$source" "$target" >"$generated"
   fi
 
-  # 実体・参照コピーとも生成内容と一致していれば書き込まない
   if [[ -f "$target" && ! -L "$target" && -f "$reference" ]] \
     && cmp -s "$generated" "$target" && cmp -s "$generated" "$reference"; then
     if [[ "$generated" != "$source" ]]; then

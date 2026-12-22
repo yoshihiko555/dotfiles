@@ -47,7 +47,7 @@ def read_entry(path):
 
 
 def collect(directory):
-    # 旧 glob と同様、隠しファイルとサブディレクトリは走査しない。
+    # 隠しファイルとサブディレクトリは走査しない。
     paths = sorted(glob.glob(os.path.join(glob.escape(str(directory)), "*.json")))
     return [entry for path in paths if (entry := read_entry(Path(path))) is not None]
 
@@ -124,7 +124,7 @@ def main():
         Path.home() / ".cli-proxy-api"
     )
     directory = Path(directory_text)
-    # 既存入口と同様、先頭の --yes だけが反映を有効にする。
+    # 先頭の --yes だけが反映を有効にする。
     apply = sys.argv[1:2] == ["--yes"]
     if not directory.is_dir():
         print(f"  認証ディレクトリがありません: {directory_text}")

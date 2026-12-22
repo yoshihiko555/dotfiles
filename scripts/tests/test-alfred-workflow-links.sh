@@ -22,7 +22,6 @@ fails() { if run "$@" >"$work/output" 2>&1; then
 fi; }
 points_to() { [[ "$(readlink "$wf/user.workflow.$1")" == "$2" ]]; }
 
-# 初回: リンクが無い状態から張る
 run "$U1=a" "$U2=b" >/dev/null
 points_to "$U1" "$src/a"
 points_to "$U2" "$src/b"
@@ -49,7 +48,6 @@ run "$U1=a" "$U2=b" >/dev/null
 points_to "$U1" "$src/a"
 echo '成功: 古いリンクを張り替える'
 
-# 実体のディレクトリには触らない
 mkdir "$wf/user.workflow.$U3"
 fails "$U1=a" "$U3=a"
 grep -q 'リンクではない実体' "$work/output"
@@ -67,7 +65,6 @@ grep -q '指していないので残す' "$work/output"
 [[ "$(cat "$ALFRED_LINKS_STATE")" == "$U1" ]]
 echo '成功: 表から消した分だけ消す'
 
-# 入力の不備で止まる
 fails "$U1=missing"
 fails "not-a-uuid=a"
 ALFRED_WORKFLOWS_DIR="$work/absent" fails "$U1=a"

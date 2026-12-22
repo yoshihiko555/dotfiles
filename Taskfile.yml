@@ -1,4 +1,3 @@
-# Taskfile.yml
 # 日常的なタスク管理用。環境と dotfiles の配線は nix-darwin + home-manager が担う。
 # taskfiles/ は分類ごとに分け、先頭の「# 一覧の見出し:」が task（引数なし）の見出しになる。
 # 見出しは下の includes の順に並ぶ。

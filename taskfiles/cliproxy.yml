@@ -2,9 +2,6 @@
 version: "3"
 
 tasks:
-  # ====================
-  # CLIProxyAPI (ccx 用プロキシ)
-  # ====================
   cliproxy-setup:
     desc: CLIProxyAPI を導入しテンプレートから設定を生成 (冪等・キーは引き継ぐ)
     cmds:
@@ -44,7 +41,7 @@ tasks:
         if [ -f "$SECRETS" ]; then
           set -a; . "$SECRETS"; set +a
           # コピペで混入しがちなゼロ幅文字・CR・前後空白を除去する。
-          # (U+200B 混入で上流が 401 → auth_unavailable になる事故があったため)
+          # (残ると上流が 401 を返し auth_unavailable になる)
           for v in OPENAI_COMPAT_NAME OPENAI_COMPAT_BASE_URL OPENAI_COMPAT_API_KEY OPENCODE_GO_API_KEY; do
             eval "val=\${$v:-}"
             clean=$(printf '%s' "$val" | perl -CSD -pe 's/[\x{200B}-\x{200F}\x{FEFF}\x{2060}\r]//g; s/^\s+|\s+$//g')

@@ -2,11 +2,7 @@
 version: "3"
 
 tasks:
-  # ====================
-  # Nix flake（config/nix）
-  # status タスク（symlink drift 確認）とは別軸。
-  # こちらは flake 自体の評価とフォーマットを検査・整形する
-  # ====================
+  # status タスク（配線と drift の確認）とは別に、ここでは flake 自体の評価と整形を扱う
   nix-check:
     desc: nix flake の評価とフォーマット検査を実行（nix flake check）
     cmds:

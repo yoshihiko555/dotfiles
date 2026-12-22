@@ -65,7 +65,7 @@ jq -e '.mcpServers | keys == ["drawio"]' "$work/new.json" >/dev/null
 "${TAPLO_BIN:-taplo}" get -f "$work/new.toml" -o json | jq -e '.mcp_servers | keys == ["drawio"]' >/dev/null
 echo '成功: ファイル未作成時の追加・1件指定・stdio の生成'
 
-# jq を直接呼ぶ場合も、構文エラーの原文や秘匿値を出力しない。
+# 構文エラーの原文や秘匿値を出力しない。
 cp "$work/new.toml" "$work/before-json-error.toml"
 printf '%s\n' '{"secret": "TEST_SECRET", invalid}' >"$work/new.json"
 if python3 "$ROOT/scripts/mcp-manage.py" sync --definitions "$work/defs" --claude-config "$work/new.json" --codex-config "$work/new.toml" --backup-dir "$work/new-backups" >"$work/output" 2>&1; then exit 1; fi

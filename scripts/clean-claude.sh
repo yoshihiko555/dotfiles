@@ -19,7 +19,7 @@ if [[ ! -d "$DEBUG_DIR" ]]; then
   exit 0
 fi
 
-# latest シンボリックリンクが指す現在のセッションファイル名を取得
+# latest は現在のセッションのログを指すシンボリックリンク
 latest=""
 if [[ -L "$DEBUG_DIR/latest" ]]; then
   latest=$(basename "$(readlink "$DEBUG_DIR/latest")")
