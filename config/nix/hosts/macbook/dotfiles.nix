@@ -59,6 +59,10 @@ in
       home.file = {
         ".editorconfig".source = mkLink "home/editorconfig";
 
+        # login を通る端末（Rex など）で開くたびに出る「Last login」を消す。
+        # sshd の表示も消えるので、外から SSH で入る hermes には置かない
+        ".hushlogin".text = "";
+
         # 中身は IP・ホスト名のみで秘匿情報ではないため平文配線。sops-nix の
         # 仕組み自体は導入済み（flake.nix / .sops.yaml）なので、将来 GitHub
         # Packages トークンのような本物の秘密が必要になれば sops.secrets へ
