@@ -79,6 +79,21 @@ tasks:
     cmds:
       - bash {{.ROOT_DIR}}/scripts/skill-update.sh {{.CLI_ARGS}}
 
+  skill-cheatsheet:
+    desc: スキルのチートシートを、いま入っているスキルに合わせて更新（差分があれば claude -p を使う。コミットしない）
+    cmds:
+      - python3 {{.ROOT_DIR}}/claude/hooks/skill-cheatsheet.py update
+
+  skill-cheatsheet-check:
+    desc: スキルのチートシートと、いま入っているスキルのずれを確認（ファイルは変えない）
+    cmds:
+      - python3 {{.ROOT_DIR}}/claude/hooks/skill-cheatsheet.py check
+
+  skill-cheatsheet-accept:
+    desc: スキルのチートシートを手で直した後に、いまのスキルを記録へ反映
+    cmds:
+      - python3 {{.ROOT_DIR}}/claude/hooks/skill-cheatsheet.py accept
+
   sync-claude-work-skills:
     desc: 会社用 Claude Code に common + work のスキルを同期
     cmds:

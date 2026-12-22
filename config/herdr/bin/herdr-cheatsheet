@@ -561,6 +561,9 @@ add_sectioned_file "$HERDR_MD" "herdr"
 if [ -f "$CONFIG_HOME/herdr/docs/CHEATSHEET.md" ]; then
   add_sectioned_file "$CONFIG_HOME/herdr/docs/CHEATSHEET.md" "herdr"
 fi
+if [ -f "$HOME/.claude/docs/CHEATSHEET.md" ]; then
+  add_sectioned_file "$HOME/.claude/docs/CHEATSHEET.md" "skills"
+fi
 if [ -f "$CONFIG_HOME/yazi/README.md" ]; then
   add_topic_file "$CONFIG_HOME/yazi/README.md" "yazi"
 fi

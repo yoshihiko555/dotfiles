@@ -23,9 +23,21 @@ profile を足すときは `claude/profiles/<name>/` を作り、次のどちら
 
 プロファイルで設定と指示を重ねる理由は [プロファイルの ADR](docs/adr/ADR-20261121-0002-claude-profile-overlay.md) にある。
 
+## スキルのチートシート
+
+やりたいことからスキルを探す表。herdr で `Ctrl+Q` を押してから `i` を押すと、`skills` の項目として並ぶ。
+対象は pstack・mattpocock-skills・自作スキル（`claude/skills`）。
+
+- Claude Code を起動すると、[hook](hooks/skill-cheatsheet.py) がスキルの名前と説明を前回の記録（`docs/CHEATSHEET.lock.json`）と比べる。差分があれば、裏で `claude -p` に文面を作らせて、関係する行だけを書き換える。コミットはしない。
+- 結果は、次に Claude Code を起動したときに表示する。同じ差分での自動更新は 1 回だけで、失敗したら `task skill-cheatsheet` で再実行する。
+- 手で直してよい。1 つのスキルは表の 1 行にだけ載せ、本文や補足で触れるときも `/pstack:how` のような完全な名前をバッククォートで囲む（短い名前だと、廃止されても検出できない）。スキルの追加・廃止を自分で反映したときは `task skill-cheatsheet-accept` で記録する。
+- 会社用（`ccw`）では動かない。
+
+対象のプラグインを変えるときは、hook の `PLUGINS` と表を直す。
+
 ## 関連文書
 
 - [共通ルールとスキルの管理](../shared/README.md)
 - [turn-receipt の使い方](plugins/turn-receipt/README.md)
-- [mattpocock/skills の使い分け](docs/mattpocock-skills-guide.md)（v1.2.3 時点の記録）
+- [スキルのチートシート](docs/CHEATSHEET.md)
 - [Claude Code の ADR 索引](docs/adr/DECISIONS.md)

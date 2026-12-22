@@ -187,6 +187,7 @@ Claude Code / Codex / Antigravity（Gemini）/ pi に配るルールとスキル
 | [config/wezterm/README.md](config/wezterm/README.md) | WezTerm（tmux-first）の設定 |
 | [config/aerospace/docs/CHEATSHEET.md](config/aerospace/docs/CHEATSHEET.md) | AeroSpace のチートシート |
 | [Yazi](config/yazi/README.md) | ファイルマネージャーの設定 |
+| [claude/docs/CHEATSHEET.md](claude/docs/CHEATSHEET.md) | スキルのチートシート（やりたいことから探す） |
 | [config/lazygit/CHEATSHEET.md](config/lazygit/CHEATSHEET.md) | lazygit のチートシート |
 | [shell/zsh/README.md](shell/zsh/README.md) | zsh 分割設定と `wt` / `repo` などの自作コマンド |
 | [shared/mcp/README.md](shared/mcp/README.md) | 個人用グローバル MCP の共通定義と同期 |
