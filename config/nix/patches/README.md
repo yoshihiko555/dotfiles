@@ -36,6 +36,7 @@ Web UI（`takt ui`）の削除は同じ場面で `-D` を使っており、CLI �
 
 `nxu takt` で takt を上げたら、`dist/features/tasks/list/taskBranchLifecycleActions.js` が変わっていないかを確認する。
 変わっていればパッチが当たらず、ビルドが落ちる。
+上流には [nrslib/takt#2316](https://github.com/nrslib/takt/issues/2316) で報告済み（2026-12-23）。
 上流で squash merge 済みのブランチも消せるようになったら、パッチと `packages.nix` の該当行を取り除く。
 
 ---
