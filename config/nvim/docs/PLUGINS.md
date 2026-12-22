@@ -13,7 +13,7 @@
 | [which-key.nvim](https://github.com/folke/which-key.nvim) | `plugins/which-key.lua` | キーマップのリアルタイム表示 | Vim キーバインドの学習補助 |
 | [neo-tree.nvim](https://github.com/nvim-neo-tree/neo-tree.nvim) | `plugins/neo-tree.lua` | ファイルエクスプローラー | VSCode のサイドバーに相当するファイルツリー |
 | [yazi.nvim](https://github.com/mikavilpas/yazi.nvim) | `plugins/yazi.lua` | Yazi でファイルを操作 | `<leader>-` で編集中のファイルの場所を開ける |
-| [oil.nvim](https://github.com/stevearc/oil.nvim) | `plugins/oil.lua` | ディレクトリをバッファとして編集（試用中） | `-` で開き、行の書き換えと `:w` で名前変更・削除・作成・移動をする。消したファイルはごみ箱へ。ディレクトリを開いたときの表示は neo-tree のまま |
+| [oil.nvim](https://github.com/stevearc/oil.nvim) | `plugins/oil.lua` | ディレクトリをバッファとして編集 | `-` で開き、行の書き換えと `:w` で名前変更・削除・作成・移動をする。消したファイルはごみ箱へ。ディレクトリを開いたときの表示は neo-tree のまま |
 | [nvim-web-devicons](https://github.com/nvim-tree/nvim-web-devicons) | — （依存として自動導入） | ファイルアイコン表示 | lualine / neo-tree / alpha 等のアイコン表示に必要 |
 | [alpha-nvim](https://github.com/goolord/alpha-nvim) | `plugins/alpha.lua` | 起動画面（ダッシュボード） | よく使う操作への素早いアクセスと見た目の演出 |
 

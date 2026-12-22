@@ -1,4 +1,4 @@
--- 試用中。ディレクトリをバッファとして編集する（行を書き換えて :w でリネーム・削除・作成）
+-- ディレクトリをバッファとして編集する（行を書き換えて :w でリネーム・削除・作成）
 return {
   "stevearc/oil.nvim",
   dependencies = { "nvim-tree/nvim-web-devicons" },
