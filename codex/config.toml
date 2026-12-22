@@ -4,10 +4,10 @@
 
 # ---- 基本設定 ----
 # デフォルトで使うモデル
-model = "gpt-6.2-sol"
+model = "gpt-6.3-astra"
 
 # 推論の深さ（medium: バランス型 / high: より時間をかける）
-model_reasoning_effort = "high"
+model_reasoning_effort = "medium"
 
 # 出力トーン
 personality = "pragmatic"
@@ -168,6 +168,7 @@ notification_method = "bel"
 notification_condition = "always"
 status_line = ["model-with-reasoning", "project-root", "git-branch", "context-used", "five-hour-limit", "weekly-limit"]
 screen_reader_detection_done = true
+recap_2026_seen = true
 
 [tui.model_availability_nux]
 "gpt-5.5" = 4
@@ -248,13 +249,34 @@ trusted_hash = "sha256:31875dd9f8b427fdb8095fd3a0f4f550e4331cf2511be57c5c4e84f97
 trusted_hash = "sha256:341f095eb06db5b52fa3c919f6e3ba2ada4c63883b73a18707a760623a7fc589"
 
 [hooks.state."/Users/yoshihiko/.codex/hooks.json:user_prompt_submit:0:0"]
-trusted_hash = "sha256:fcdfd98233c7212c454bbc2c1dc3a7cfb1feae36696f11f49d1975ad526dd1b7"
+trusted_hash = "sha256:edef6bde75caa5f0f37061fba25ea2e2d3a9f1d217f65258ff4e4c418589e999"
 
 [hooks.state."/Users/yoshihiko/.codex/hooks.json:stop:0:0"]
-trusted_hash = "sha256:c38d150138349b8631632b94ccb61c49f45f7bf237b136c4532f1053db237f2d"
+trusted_hash = "sha256:f8e8c75a91f47fa0ded3d3ab603fb6794322da96650848b338c204732dd3ed33"
 
 [hooks.state."/Users/yoshihiko/.codex/hooks.json:interrupt:0:0"]
 trusted_hash = "sha256:9f7346f74b65e2b9351d993fe72b0c265ed7017af0775377a9b00104fae735de"
+
+[hooks.state."/Users/yoshihiko/.codex/hooks.json:pre_tool_use:0:0"]
+trusted_hash = "sha256:8bf820d520065d0ddf51d11d5baa06a600d5f7bd12e9d6e96852b4bbf053cbac"
+
+[hooks.state."/Users/yoshihiko/.codex/hooks.json:post_tool_use:0:0"]
+trusted_hash = "sha256:e388280e21cd616bd1efccea7061c1e4cc739ef0ef9950ec048a71667ba81373"
+
+[hooks.state."/Users/yoshihiko/.codex/hooks.json:post_compact:0:0"]
+trusted_hash = "sha256:955955a2fc39543e4fcd5c958bd18e1f124c9b3cce3791fc1821a1220497702d"
+
+[hooks.state."/Users/yoshihiko/.codex/hooks.json:session_start:1:0"]
+trusted_hash = "sha256:df6a3955f1377330d69228c0bc069fdeb1cfd823d625a5049365d3b8e1826ddb"
+
+[hooks.state."/Users/yoshihiko/.codex/hooks.json:session_end:0:0"]
+trusted_hash = "sha256:11beccfd2fe3adf30ef60bfbca81d0debc31163f2a45e611d0cec350211a2ba3"
+
+[hooks.state."/Users/yoshihiko/.codex/hooks.json:subagent_start:0:0"]
+trusted_hash = "sha256:9c7d8b392742fd941953c8aeb3f69f4175ce02ea00db091a215af47559f27f2c"
+
+[hooks.state."/Users/yoshihiko/.codex/hooks.json:subagent_stop:0:0"]
+trusted_hash = "sha256:7f60dbd5ad52c3d5af541f29cab31a1de812395cdcedd3dd8cee19d702ff71a6"
 
 # ---- ChatGPTデスクトップアプリ設定 ----
 [desktop]
