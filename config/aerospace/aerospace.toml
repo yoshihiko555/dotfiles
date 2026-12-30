@@ -199,19 +199,18 @@ run = ['move-node-to-workspace B3']
 
 # ルールにないアプリは現在フォーカス中のワークスペースに留まる
 
-# モニター固定
-# 1 = Built-in Retina Display (Mac本体)
-# 2 = DELL U2720QM (メイン)
-# 3 = DELL G2422HS (サブ)
+# モニター固定（先に一致した候補を使う）
+# 2 つ目の候補は「本体以外の画面」。外部モニターが 1 台のときは M 系と S 系が同じ画面に集まる。
+# 番号は左からの並び順なので、つなぐ場所によって別の画面を指す。名前で指定すること。
 [workspace-to-monitor-force-assignment]
-M1 = 2
-M2 = 2
-M3 = 2
-M4 = 2
-S1 = 3
-S2 = 3
-S3 = 3
-S4 = 3
-B1 = 1
-B2 = 1
-B3 = 1
+M1 = ['U2720QM', '^(?!.*built-in).+']
+M2 = ['U2720QM', '^(?!.*built-in).+']
+M3 = ['U2720QM', '^(?!.*built-in).+']
+M4 = ['U2720QM', '^(?!.*built-in).+']
+S1 = ['G2422HS', '^(?!.*built-in).+']
+S2 = ['G2422HS', '^(?!.*built-in).+']
+S3 = ['G2422HS', '^(?!.*built-in).+']
+S4 = ['G2422HS', '^(?!.*built-in).+']
+B1 = 'built-in'
+B2 = 'built-in'
+B3 = 'built-in'
