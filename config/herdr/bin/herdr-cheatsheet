@@ -3,6 +3,8 @@
 #
 # 先頭の herdr の項目は ~/.config/herdr/config.toml の [keys] / [[keys.command]] から毎回生成する
 # （キー設定の直前のコメントが説明になる）。続けて各ツールの操作表を並べる。
+# Rex（config/rex の cheatsheet_float）から開いたときは REX_CHEATSHEET_MD に Rex のキー一覧が渡り、
+# herdr の項目の代わりにそれを先頭に出す。
 
 set -euo pipefail
 
@@ -29,6 +31,9 @@ trap '[ $? -ne 0 ] && _pause_on_error' EXIT
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 HERDR_CONFIG="$CONFIG_HOME/herdr/config.toml"
 HERDR_MD="${TMPDIR:-/tmp}/herdr-cheatsheet-generated.md"
+REX_MD="${REX_CHEATSHEET_MD:-}"
+HOST_APP=herdr
+[ -z "$REX_MD" ] || HOST_APP=rex
 # 起動中の状態（索引・プレビュー内の一致位置・今いる一致・プレビューの広さ）を置く一時ディレクトリ。
 # 起動時に作り、fzf から呼ばれる各サブコマンドへは環境変数で渡す。
 STATE_DIR="${HERDR_CHEATSHEET_STATE:-}"
@@ -357,14 +362,19 @@ for command in fzf glow python3; do
   fi
 done
 
-if [ ! -f "$HERDR_CONFIG" ]; then
+if [ "$HOST_APP" = "rex" ]; then
+  if [ ! -f "$REX_MD" ]; then
+    printf 'Rex key list not found: %s\n' "$REX_MD" >&2
+    exit 1
+  fi
+elif [ ! -f "$HERDR_CONFIG" ]; then
   printf 'herdr config.toml not found: %s\n' "$HERDR_CONFIG" >&2
   exit 1
 fi
 
 # config.toml の [keys] / [[keys.command]] を Markdown に変換する。
 # コメント (直前の連続する # 行) をその下のキー行の説明として拾う。
-python3 - "$HERDR_CONFIG" "$HERDR_MD" <<'PYEOF'
+[ "$HOST_APP" = "rex" ] || python3 - "$HERDR_CONFIG" "$HERDR_MD" <<'PYEOF'
 import re
 import sys
 
@@ -555,10 +565,14 @@ add_topic_file() {
   add_entry "$tool" "${title:-$(basename "$path" .md)}" "$path" 1 "$line_count"
 }
 
-# 最初に herdr を並べ、起動直後から現在の主要キーを確認できるようにする。
-add_sectioned_file "$HERDR_MD" "herdr"
-if [ -f "$CONFIG_HOME/herdr/docs/CHEATSHEET.md" ]; then
-  add_sectioned_file "$CONFIG_HOME/herdr/docs/CHEATSHEET.md" "herdr"
+# 最初に今いる herdr / Rex を並べ、起動直後から現在の主要キーを確認できるようにする。
+if [ "$HOST_APP" = "rex" ]; then
+  add_sectioned_file "$REX_MD" "rex"
+else
+  add_sectioned_file "$HERDR_MD" "herdr"
+  if [ -f "$CONFIG_HOME/herdr/docs/CHEATSHEET.md" ]; then
+    add_sectioned_file "$CONFIG_HOME/herdr/docs/CHEATSHEET.md" "herdr"
+  fi
 fi
 if [ -f "$HOME/.claude/docs/CHEATSHEET.md" ]; then
   add_sectioned_file "$HOME/.claude/docs/CHEATSHEET.md" "skills"
@@ -670,7 +684,7 @@ PYEOF
   --no-multi \
   --info=inline-right \
   --border=rounded \
-  --border-label=' Cheat Sheet · Preview (herdr) ' \
+  --border-label=" Cheat Sheet · Preview ($HOST_APP) " \
   --input-border=rounded \
   --input-label=' Search（タイトル・本文） ' \
   --list-border=rounded \
