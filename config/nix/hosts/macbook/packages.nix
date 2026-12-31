@@ -79,6 +79,7 @@ in
       nixfmt
       shellcheck
       actionlint
+      gitleaks # .githooks/pre-commit が秘密情報の混入を調べるのに使う
 
       # --- その他 ---
       antigravity-cli # agy

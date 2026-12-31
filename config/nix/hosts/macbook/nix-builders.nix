@@ -37,7 +37,7 @@
       # hermes の /etc/ssh/ssh_host_ed25519_key.pub をファイル全体のまま base64 化した値
       # （鍵の一部だけを切り出したものではない）。macOS の base64 に -w0 は無いため
       # `base64 | tr -d '\n'` で作る。
-      publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUpLNEROQStmcnJjMlNpdlQ3K1lqKzdLQVcrRHBMd1JOVHFzYXJaMWJ6Z2kgCg==";
+      publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUpLNEROQStmcnJjMlNpdlQ3K1lqKzdLQVcrRHBMd1JOVHFzYXJaMWJ6Z2kgCg=="; # gitleaks:allow
     }
   ];
 

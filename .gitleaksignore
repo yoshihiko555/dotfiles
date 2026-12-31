@@ -1,0 +1,2 @@
+# hermes の SSH ホスト公開鍵を base64 にした値（誤検知）
+3006e25f63faaf7c29f50a96a964345837a8e2f0:config/nix/hosts/macbook/nix-builders.nix:generic-api-key:56

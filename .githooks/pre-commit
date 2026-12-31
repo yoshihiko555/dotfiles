@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 #
-# ステージ済みファイルの treefmt 整形崩れを commit 前に検出する。
+# ステージ済みの差分に秘密情報が無いか調べ、整形崩れを commit 前に検出する。
 #
-# 目的: 整形漏れだけで CI（.github/workflows/nix-check.yml の
+# 秘密情報: gitleaks がステージ済みの差分を調べる。公開リポジトリのため、見つけたら止める。
+# 誤検知はその行の末尾に gitleaks:allow のコメントを付ける。gitleaks が無い環境では警告して通す。
+#
+# 整形の目的: 整形漏れだけで CI（.github/workflows/nix-check.yml の
 # "repo-wide formatting check"）が赤くなるのを手元で防ぐ。
 #
 # 方針:
@@ -19,6 +22,16 @@
 set -eo pipefail
 
 root=$(git rev-parse --show-toplevel)
+
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! output=$(gitleaks git --pre-commit --staged --redact --no-banner --no-color --verbose "$root" 2>&1); then
+    echo "❌ pre-commit: 秘密情報らしき文字列があるか、gitleaks を実行できませんでした" >&2
+    echo "$output" >&2
+    exit 1
+  fi
+else
+  echo "⚠️  pre-commit: gitleaks が無いため秘密情報の検査をスキップしました" >&2
+fi
 
 # treefmt が対象にしている拡張子のみを拾う（生成される treefmt.toml の
 # includes と対応。lua / md / json は対象外なので素通しする）。

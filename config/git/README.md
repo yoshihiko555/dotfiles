@@ -8,7 +8,7 @@
 
 ## コミットフックの確認
 
-[config](config) の `includeIf` が、このチェックアウトとその worktree で [dotfiles.config](dotfiles.config) を読み込む。コミット時には [pre-commit](../../.githooks/pre-commit) が整形対象ファイルのステージ済み内容を検査する。
+[config](config) の `includeIf` が、このチェックアウトとその worktree で [dotfiles.config](dotfiles.config) を読み込む。コミット時には [pre-commit](../../.githooks/pre-commit) がステージ済みの差分に秘密情報が無いかを gitleaks で調べ、整形対象ファイルの整形崩れも検査する。
 
 このリポジトリ内で次のコマンドを実行し、設定元が `dotfiles.config`、値が `.githooks` になっていることを確認する。
 
