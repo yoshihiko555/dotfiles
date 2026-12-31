@@ -4,8 +4,30 @@
 	rebase = false
 [push]
 	autoSetupRemote = true
+	# --force-with-lease のとき、手元に取り込んでいないリモートの変更も上書きしない
+	useForceIfIncludes = true
+[fetch]
+	# リモートで消えたブランチの参照を残さない
+	prune = true
 [diff]
 	algorithm = histogram
+	# 移動しただけの行を色分けする。delta での色は [delta] の map-styles
+	colorMoved = blocks
+[merge]
+	# コンフリクトに変更前の内容も並べる
+	conflictStyle = zdiff3
+# 一度解決したコンフリクトを覚え、同じものが出たら適用する（ステージはしない）
+[rerere]
+	enabled = true
+[rebase]
+	autoStash = true
+[commit]
+	# メッセージの編集画面に差分を出す
+	verbose = true
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
 [core]
 	autocrlf = input
 	editor = nvim
@@ -31,6 +53,8 @@
 	line-numbers-zero-style       = "#737aa2"
 	line-numbers-left-style       = "#545c7e"
 	line-numbers-right-style      = "#545c7e"
+	# diff.colorMoved が付ける色（移動元 = 紫、移動先 = 青緑）
+	map-styles = bold purple => syntax "#3b3052", bold cyan => syntax "#1f4a5c"
 	# 漢字・かな（長音符を含む）は1文字ずつ比較し、他の単語は従来どおりまとめる。
 	word-diff-regex = "[\\w--[\\p{scx:Han}\\p{scx:Hiragana}\\p{scx:Katakana}]]+"
 	# 「January plan → February plan」程度の変更も同じ行として比較する。
