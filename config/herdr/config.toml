@@ -253,8 +253,8 @@ key = "alt+shift+l"
 type = "shell"
 command = "~/.config/herdr/bin/herdr-smart-move resize-right"
 
-# タブ名を自動命名に戻す（手動でリネームしたタブは herdr-automatic-rename の対象外になるため）
+# 直前のコマンドとその出力をコピー
 [[keys.command]]
 key = "prefix+shift+y"
-type = "plugin_action"
-command = "herdr-automatic-rename.reset"
+type = "shell"
+command = "~/.config/herdr/bin/herdr-copy-last-output"

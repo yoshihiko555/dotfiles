@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# herdr-copy-last-output — アクティブペインの直前のコマンドとその出力をクリップボードへコピーする
+#
+# starship のプロンプト（行頭の ❯）で区切る。Enter だけのプロンプトは飛ばす。
+# ❯ や 1 行目の形（░▒▓ で始まる）を starship.toml で変えたら、ここも直す。
+
+set -euo pipefail
+
+# type = "shell" のデタッチ実行は PATH が最小なので補う
+if [ -n "${HERDR_BIN_PATH:-}" ]; then
+  PATH="$(dirname "$HERDR_BIN_PATH"):$PATH"
+fi
+PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH
+
+notify() {
+  herdr notification show "直前の出力をコピー" --body "$1" >/dev/null 2>&1 || true
+}
+
+pane="${HERDR_ACTIVE_PANE_ID:-${HERDR_PANE_ID:-}}"
+if [ -z "$pane" ]; then
+  notify "ペインを特定できませんでした"
+  exit 1
+fi
+
+if ! text=$(herdr pane read "$pane" --source recent-unwrapped --lines 2000 --format text); then
+  notify "ペインの内容を読めませんでした"
+  exit 1
+fi
+
+block=$(printf '%s\n' "$text" | /usr/bin/perl -CSD -0777 -ne '
+  my @lines = split /\n/;
+  my @prompts = grep { $lines[$_] =~ /^\x{276F}(\s|$)/ } 0 .. $#lines;
+  for (my $i = $#prompts - 1; $i >= 0; $i--) {
+    next unless $lines[$prompts[$i]] =~ /^\x{276F}\s+\S/;
+    my @block = @lines[$prompts[$i] .. $prompts[$i + 1] - 1];
+    pop @block if $block[-1] =~ /^\x{2591}\x{2592}\x{2593}/;
+    pop @block while $block[-1] =~ /^\s*$/;
+    print join("\n", @block);
+    last;
+  }
+')
+
+if [ -z "$block" ]; then
+  notify "コピーできるコマンドがありません"
+  exit 1
+fi
+
+printf '%s\n' "$block" | pbcopy
+notify "$(printf '%s\n' "$block" | wc -l | tr -d ' ') 行をコピーしました"
