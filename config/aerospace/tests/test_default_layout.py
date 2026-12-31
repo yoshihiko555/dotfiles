@@ -46,7 +46,7 @@ class DefaultLayoutTest(unittest.TestCase):
     def test_real_config(self):
         windows = [
             {"id": 1, "app": "com.google.Chrome", "ws": "S2"},
-            {"id": 2, "app": "com.apple.finder", "ws": "S2"},
+            {"id": 2, "app": "com.apple.finder", "ws": "S3"},
             {"id": 3, "app": "dev.kdrag0n.MacVirt", "ws": "B2"},
             {"id": 4, "app": "com.apple.systempreferences", "ws": "M1"},
             # 既に正しい WS にいるウィンドウは動かさない。
@@ -59,7 +59,7 @@ class DefaultLayoutTest(unittest.TestCase):
         ]
         self.assertEqual(self.run_layout(windows), [
             ["move-node-to-workspace", "--window-id", "1", "M1"],
-            ["move-node-to-workspace", "--window-id", "2", "S3"],
+            ["move-node-to-workspace", "--window-id", "2", "S2"],
             ["move-node-to-workspace", "--window-id", "3", "B3"],
             ["move-node-to-workspace", "--window-id", "4", "S4"],
             ["workspace", "M1"],

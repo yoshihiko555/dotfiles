@@ -136,22 +136,22 @@ run = ['move-node-to-workspace M3']
 if.app-id = 'notion.id'
 run = ['move-node-to-workspace S1']
 
-# S2 はエディタ / DB 枠。同時に開くことは稀なので 1 ワークスペースに同居させる。
+# S2: Finder 専用。ルールが無いとフォーカス中の WS（開発中は S3 が多い）に溜まっていくため。
+[[on-window-detected]]
+if.app-id = 'com.apple.finder'
+run = ['move-node-to-workspace S2']
+
+# S3 はエディタ / DB 枠。同時に開くことは稀なので 1 ワークスペースに同居させる。
 [[on-window-detected]]
 if.app-id = 'dev.zed.Zed'
-run = ['move-node-to-workspace S2']
+run = ['move-node-to-workspace S3']
 
 [[on-window-detected]]
 if.app-id = 'com.microsoft.VSCode'
-run = ['move-node-to-workspace S2']
+run = ['move-node-to-workspace S3']
 
 [[on-window-detected]]
 if.app-id = 'com.TablePro'
-run = ['move-node-to-workspace S2']
-
-# S3: Finder 専用。ルールが無いとフォーカス中の WS（開発中は S2 が多い）に溜まっていくため。
-[[on-window-detected]]
-if.app-id = 'com.apple.finder'
 run = ['move-node-to-workspace S3']
 
 # S4: 雑アプリ・一時ウィンドウ
