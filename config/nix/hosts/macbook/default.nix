@@ -6,6 +6,7 @@
   #   packages.nix — MBP 固有 CLI（棚卸しは PHASE-3-2-CLI-INVENTORY.md）
   #   dotfiles.nix — MBP 固有の設定配線と、アプリが書き込む設定の drift 保護
   #   aerospace.nix — AeroSpace 常用に必要な macOS defaults
+  #   macos-defaults.nix — キーボード・Dock・Finder の設定
   #   security.nix — loginwindow / screensaver
   #   nix-builders.nix — hermes を distributed build のビルドマシンに登録
   #   nix-gc.nix — Nix store の自動 GC（hermes と同一設定）
@@ -17,6 +18,7 @@
     ./packages.nix
     ./dotfiles.nix
     ./aerospace.nix
+    ./macos-defaults.nix
     ./security.nix
     ./nix-builders.nix
     ./nix-gc.nix
