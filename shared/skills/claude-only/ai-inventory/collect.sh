@@ -225,17 +225,18 @@ get_mcp_usage() {
 }
 get_plugin_namespace_usage() {
   # <namespace> (plugin.json の name) を持つ "<namespace>:<skill>" 形式の
-  # Skillツール呼び出し・スラッシュコマンドに加え、プラグイン内蔵MCPサーバー
+  # Skillツール呼び出し・スラッシュコマンド・subagent に加え、プラグイン内蔵MCPサーバー
   # (mcp__plugin_<namespace>_<server>__*) の呼び出しも合算する。間接指標。
-  local ns="$1" a b c
+  local ns="$1" a b c d
   a="$(awk -F'\t' -v p="${ns}:" 'index($1,p)==1{s+=$2} END{print s+0}' "$SKILLTOOL_TSV")"
   b="$(awk -F'\t' -v p="${ns}:" 'index($1,p)==1{s+=$2} END{print s+0}' "$SLASHCMD_TSV")"
+  d="$(awk -F'\t' -v p="${ns}:" 'index($1,p)==1{s+=$2} END{print s+0}' "$SUBAGENT_TSV")"
   c=0
   if [ -s "$MCP_RAW" ]; then
     c="$("$GREP" -c "^mcp__plugin_${ns}_" "$MCP_RAW" 2>/dev/null)"
     c="${c:-0}"
   fi
-  echo $((a + b + c))
+  echo $((a + b + c + d))
 }
 get_plugin_lsp_exts() {
   # <pluginkey> <installpath> -> プラグインが定義する言語サーバーの対象拡張子（1行1件）。
@@ -438,7 +439,14 @@ for n in "${ALL_DOTFILES_MCP[@]:-}"; do
     path="codex/config.toml"
     lm="$(git_last_modified "$DOTFILES_ROOT" "codex/config.toml")"
   fi
-  usage="$(get_mcp_usage "$n")"
+  # transcript は Claude のものだけなので、Codex 専用の MCP は測れない。
+  # 名前で数えると Claude 内蔵の同名サーバー（computer-use）を拾うため 0 に固定する。
+  if [ "$targets" = "Codex" ]; then
+    usage=0
+    notes="${notes:+$notes / }Codex 専用のため利用実績は測定不可（0 固定）"
+  else
+    usage="$(get_mcp_usage "$n")"
+  fi
   emit_asset "dotfiles:mcp:$n" "$n" "MCP" "自作" "dotfiles" "$targets" "$path" \
     "$usage" "true" "$lm" "$notes"
 done
