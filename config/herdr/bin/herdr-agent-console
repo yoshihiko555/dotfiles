@@ -70,29 +70,19 @@ USAGE
 }
 
 # ---- 依存チェック ----
-for cmd in herdr fzf; do
+for cmd in herdr fzf jq python3; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     err "必要なコマンドが見つかりません: $cmd"
     exit 1
   fi
 done
 
-JSON_TOOL=""
-if command -v jq >/dev/null 2>&1; then
-  JSON_TOOL="jq"
-elif command -v python3 >/dev/null 2>&1; then
-  JSON_TOOL="python3"
-else
-  err "jq も python3 も見つかりません。どちらか一方が必要です。"
-  exit 1
-fi
-
-# jq 版: herdr agent list の JSON を TSV に変換する
+# herdr agent list の JSON を TSV に変換する
 # 出力列: pane_id / kind / status / ws表示名 / タブ名 / title / cwd（ブランチ取得用の絶対パス）
 # ws表示名は fetch_workspace_map の "番号:リポジトリ名"。マップに無ければ workspace_id を出す。
 # タブ名は fetch_tab_map のラベル。マップに無ければ tab_id の "w3:" を落とした "t1" を出す。
 # 色付けと列揃えは _PY の rows が行う。
-json_to_tsv_jq() {
+json_to_tsv() {
   local filter="$1" wsmap="${2:-}" tabmap="${3:-}"
   [ -z "$wsmap" ] && wsmap='{}'
   [ -z "$tabmap" ] && tabmap='{}'
@@ -122,61 +112,9 @@ json_to_tsv_jq() {
   '
 }
 
-# python3 版（jq が無い環境向けフォールバック）
-json_to_tsv_py() {
-  local filter="$1" wsmap="${2:-}" tabmap="${3:-}"
-  [ -z "$wsmap" ] && wsmap='{}'
-  [ -z "$tabmap" ] && tabmap='{}'
-  python3 - "$filter" "$wsmap" "$tabmap" <<'PYEOF'
-import json
-import sys
-
-filt, wsmap_raw, tabmap_raw = sys.argv[1], sys.argv[2], sys.argv[3]
-try:
-    wsmap = json.loads(wsmap_raw)
-except Exception:
-    wsmap = {}
-try:
-    tabmap = json.loads(tabmap_raw)
-except Exception:
-    tabmap = {}
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    sys.exit(0)
-
-agents = ((data.get("result") or {}).get("agents")) or []
-
-def prio(a):
-    return {"blocked": 0, "working": 1, "unknown": 2, "idle": 3, "done": 4}.get(a.get("agent_status"), 5)
-
-def ws_of(a):
-    ws_id = a.get("workspace_id") or ""
-    return wsmap.get(ws_id) or ws_id
-
-if filt == "blocked":
-    agents = [a for a in agents if a.get("agent_status") == "blocked"]
-
-agents.sort(key=lambda a: (prio(a), ws_of(a)))
-
-for a in agents:
-    pane_id = a.get("pane_id") or ""
-    kind = a.get("agent") or "?"
-    status = a.get("agent_status") or "unknown"
-    tab_id = a.get("tab_id") or ""
-    tab = tabmap.get(tab_id) or (tab_id.split(":", 1)[1] if ":" in tab_id else tab_id)
-    title = a.get("terminal_title_stripped") or a.get("terminal_title") or ""
-    if a.get("focused"):
-        title += " ★"
-    cwd = a.get("foreground_cwd") or a.get("cwd") or ""
-    row = [pane_id, kind, status, ws_of(a), tab, title, cwd]
-    print("\t".join(row))
-PYEOF
-}
-
-# jq 版: herdr agent list の生 JSON から件数を計算する。
+# herdr agent list の生 JSON から件数を計算する。
 # 出力: blocked \t working \t idle \t done \t other \t total の 1 行 TSV（常に全件が対象）
-count_agents_jq() {
+count_agents() {
   jq -r '
     (.result.agents // []) as $a
     | ($a | length) as $total
@@ -187,30 +125,6 @@ count_agents_jq() {
     | ($total - $b - $w - $i - $d) as $o
     | [$b, $w, $i, $d, $o, $total] | @tsv
   '
-}
-
-# python3 版件数カウント（フォールバック）
-count_agents_py() {
-  python3 - <<'PYEOF'
-import json
-import sys
-
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    print("?\t?\t?\t?\t?\t?")
-    sys.exit(0)
-
-agents = ((data.get("result") or {}).get("agents")) or []
-
-def c(s):
-    return sum(1 for a in agents if a.get("agent_status") == s)
-
-b, w, i, d = c("blocked"), c("working"), c("idle"), c("done")
-total = len(agents)
-o = total - b - w - i - d
-print(f"{b}\t{w}\t{i}\t{d}\t{o}\t{total}")
-PYEOF
 }
 
 # herdr agent list を叩いて生 JSON を返す。失敗時は stderr にエラーを出して
@@ -239,33 +153,13 @@ fetch_workspace_map() {
     printf '{}'
     return 0
   fi
-  if [ "$JSON_TOOL" = "jq" ]; then
-    printf '%s' "$raw" | jq -c '
-      [ (.result.workspaces // [])[]
-        | select((.workspace_id // "") != "" and (.label // "") != "")
-        | { key: .workspace_id,
-            value: (if .number == null then .label
-                    else ((.number | tostring) + ":" + .label) end) } ]
-      | from_entries' 2>/dev/null || printf '{}'
-  else
-    printf '%s' "$raw" | python3 -c '
-import json, sys
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    print("{}")
-    sys.exit(0)
-out = {}
-for w in ((data.get("result") or {}).get("workspaces")) or []:
-    wid = w.get("workspace_id") or ""
-    label = w.get("label") or ""
-    if not wid or not label:
-        continue
-    num = w.get("number")
-    out[wid] = label if num is None else "%s:%s" % (num, label)
-print(json.dumps(out))
-' 2>/dev/null || printf '{}'
-  fi
+  printf '%s' "$raw" | jq -c '
+    [ (.result.workspaces // [])[]
+      | select((.workspace_id // "") != "" and (.label // "") != "")
+      | { key: .workspace_id,
+          value: (if .number == null then .label
+                  else ((.number | tostring) + ":" + .label) end) } ]
+    | from_entries' 2>/dev/null || printf '{}'
 }
 
 # herdr tab list から「tab_id → タブ名」のマップを JSON で返す。
@@ -276,27 +170,11 @@ fetch_tab_map() {
     printf '{}'
     return 0
   fi
-  if [ "$JSON_TOOL" = "jq" ]; then
-    printf '%s' "$raw" | jq -c '
-      [ (.result.tabs // [])[]
-        | select((.tab_id // "") != "" and (.label // "") != "")
-        | { key: .tab_id, value: .label } ]
-      | from_entries' 2>/dev/null || printf '{}'
-  else
-    printf '%s' "$raw" | python3 -c '
-import json, sys
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    print("{}")
-    sys.exit(0)
-out = {}
-for t in ((data.get("result") or {}).get("tabs")) or []:
-    if t.get("tab_id") and t.get("label"):
-        out[t["tab_id"]] = t["label"]
-print(json.dumps(out))
-' 2>/dev/null || printf '{}'
-  fi
+  printf '%s' "$raw" | jq -c '
+    [ (.result.tabs // [])[]
+      | select((.tab_id // "") != "" and (.label // "") != "")
+      | { key: .tab_id, value: .label } ]
+    | from_entries' 2>/dev/null || printf '{}'
 }
 
 # raw JSON から件数 TSV を計算し out_file に書き込む（_header が読む）。
@@ -305,10 +183,8 @@ write_counts() {
   [ -z "$out_file" ] && return 0
   if [ -z "$raw" ]; then
     line=$'?\t?\t?\t?\t?\t?'
-  elif [ "$JSON_TOOL" = "jq" ]; then
-    line="$(printf '%s' "$raw" | count_agents_jq)"
   else
-    line="$(printf '%s' "$raw" | count_agents_py)"
+    line="$(printf '%s' "$raw" | count_agents)"
   fi
   [ -z "$line" ] && line=$'?\t?\t?\t?\t?\t?'
   printf '%s\n' "$line" >"$out_file" 2>/dev/null || true
@@ -319,11 +195,7 @@ _rows_from_raw() {
   local raw="$1" filter="$2" wsmap tabmap
   wsmap="$(fetch_workspace_map)"
   tabmap="$(fetch_tab_map)"
-  if [ "$JSON_TOOL" = "jq" ]; then
-    printf '%s' "$raw" | json_to_tsv_jq "$filter" "$wsmap" "$tabmap" | _py rows || true
-  else
-    printf '%s' "$raw" | json_to_tsv_py "$filter" "$wsmap" "$tabmap" | _py rows || true
-  fi
+  printf '%s' "$raw" | json_to_tsv "$filter" "$wsmap" "$tabmap" | _py rows || true
 }
 
 list_agents_tsv() {
@@ -342,7 +214,7 @@ pause_tty() {
 
 
 # 表示の整形とダイアログ判定を行う Python。サブコマンド:
-#   rows     json_to_tsv_* の TSV を読み、pane_id / kind / status / 整形済み表示 の 4 列を出す
+#   rows     json_to_tsv の TSV を読み、pane_id / kind / status / 整形済み表示 の 4 列を出す
 #   header   rows と同じ列幅の列見出しを出す
 #   classify ペインの表示テキストを読み、「種別<TAB>要約」を出す
 #            種別: permission（承認ダイアログ）/ question（質問フォーム）/ plan / unknown
