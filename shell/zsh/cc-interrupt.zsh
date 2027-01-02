@@ -5,17 +5,7 @@
 # help.zsh を読まずに単独で読み込まれたときは色なしで出す
 (( $+functions[_help_print] )) || _help_print() { command cat }
 
-export CC_EVIDENCE_LEGACY_DIR="${HOME}/claude_code_evidence"
-if [[ -z "${CC_EVIDENCE_DIR:-}" || "${CC_EVIDENCE_DIR}" == "${CC_EVIDENCE_LEGACY_DIR}" ]]; then
-  export CC_EVIDENCE_DIR="${HOME}/Library/Application Support/claude_code_evidence"
-fi
-
-# 旧保存先(~/claude_code_evidence)から新保存先へ一度だけ移行
-if [[ "${CC_EVIDENCE_DIR}" != "${CC_EVIDENCE_LEGACY_DIR}" && -d "${CC_EVIDENCE_LEGACY_DIR}" && ! -d "${CC_EVIDENCE_DIR}" ]]; then
-  mkdir -p "$(dirname "${CC_EVIDENCE_DIR}")"
-  mv "${CC_EVIDENCE_LEGACY_DIR}" "${CC_EVIDENCE_DIR}" 2>/dev/null || true
-fi
-
+export CC_EVIDENCE_DIR="${CC_EVIDENCE_DIR:-${HOME}/Library/Application Support/claude_code_evidence}"
 export CC_EVIDENCE_STATE="${CC_EVIDENCE_DIR}/_state.json"
 export CC_EVIDENCE_LOG="${CC_EVIDENCE_DIR}/incidents.jsonl"
 
