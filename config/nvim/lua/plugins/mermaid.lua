@@ -12,7 +12,6 @@ return {
 
     -- 既定の Comment の色では図が背景に溶けるので、文字を blue に上げて bg_dark を敷く
     -- （Ghostty の背景画像が図の下に見えるのも防ぐ）。行の幅は bin/mermaid-render が揃える。
-    -- Comment 自体は変えない（他ファイルタイプのコメントまで変わるため）。
     local function set_diagram_hl()
       -- パレット API 経由で取るので style（moon/storm/night）を変えても追従する
       local ok, colors = pcall(function()
@@ -33,15 +32,10 @@ return {
       group = group,
       callback = function(ev)
         if vim.bo[ev.buf].filetype ~= "markdown" then
-          -- markdown 用ウィンドウに別ファイルを開いたときに設定が残らないようにする
-          if vim.wo.winhighlight == "Comment:MermaidDiagram" then
-            vim.wo.winhighlight = ""
-          end
           return
         end
         -- 背の高い図は virtual lines が数十行になるため、行内スクロールを有効にする
         vim.opt_local.smoothscroll = true
-        vim.wo.winhighlight = "Comment:MermaidDiagram"
       end,
     })
   end,
@@ -50,6 +44,7 @@ return {
     -- termaid 本体は mise 管理（config/mise/config.toml の "pipx:termaid"）。
     cmd = { vim.fn.stdpath("config") .. "/bin/mermaid-render" },
     enabled = true,
+    highlights = { diagram = "MermaidDiagram" },
     -- 拡大表示は全画面のほうが横に長い図を追いやすい
     preview_mode = "tab",
     on_error = "virtual_text",
