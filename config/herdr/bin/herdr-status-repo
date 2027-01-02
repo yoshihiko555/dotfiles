@@ -3,21 +3,14 @@
 #
 # config.toml の [ui] tab_bar_right から 5 秒ごとに呼ばれる。通知を出すと鳴り続けるため、
 # 失敗しても空文字を返して静かに終わる（exit は常に 0）。
-# herdr が渡す HERDR_ACTIVE_PANE_CWD を使い、herdr CLI は呼ばない（実行中のサーバーへ
-# ソケットで問い合わせるとデッドロックしうるため）。timeout コマンドは PATH に無いので使わない。
+# 対象は herdr が渡す HERDR_ACTIVE_PANE_CWD。timeout コマンドは PATH に無いので使わない。
 
 set -u
 
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export PATH
 
-# アクティブペインの cwd。env に無ければ herdr CLI へフォールバック
-# (手動実行や将来の変更に備える)。フォールバックも失敗したら黙って空文字で終わる。
 cwd="${HERDR_ACTIVE_PANE_CWD:-}"
-if [ -z "$cwd" ] && command -v herdr >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
-  cur=$(herdr pane current --current 2>/dev/null) || cur=""
-  cwd=$(printf '%s' "$cur" | jq -r '.result.pane.cwd // empty' 2>/dev/null)
-fi
 [ -n "$cwd" ] || exit 0
 [ -d "$cwd" ] || exit 0
 
