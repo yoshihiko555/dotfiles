@@ -84,13 +84,12 @@ codex() {
 }
 alias cx='codex'
 
-# tmux（AUTO_CD でディレクトリに移動するのを防ぐ）
-alias tmux='command tmux'
-alias t='command tmux'
-alias ta='command tmux attach-session'
-alias tl='command tmux list-sessions'
-alias td='command tmux detach-client'
-alias tn='command tmux new-session'
+# tmux
+alias t='tmux'
+alias ta='tmux attach-session'
+alias tl='tmux list-sessions'
+alias td='tmux detach-client'
+alias tn='tmux new-session'
 
 # よく使うコマンド短縮
 alias c='clear'
