@@ -22,10 +22,6 @@ tasks:
         KEY=""
         if [ -f "$CONF" ]; then
           KEY=$(awk '/^access:/{f=1;next} f&&/^[^ #]/{exit} f&&/^  api-keys:/{getline; if (match($0,/"[^"]*"/)) print substr($0,RSTART+1,RLENGTH-2); exit}' "$CONF")
-          # 旧 (v7 フラット) レイアウトの conf からの移行用: ルート api-keys: 直下の引用符付き項目
-          if [ -z "$KEY" ]; then
-            KEY=$(awk '/^api-keys:/{getline; if (match($0,/"[^"]*"/)) print substr($0,RSTART+1,RLENGTH-2); exit}' "$CONF")
-          fi
           if [ -z "$KEY" ]; then
             echo "❌ 既存の $CONF からクライアント認証キーを読めなかった。キーを勝手に作り直すと ccx 以外のクライアントが壊れるため中断する" >&2
             echo "   手で確認: grep -n -A2 '^access:' \"$CONF\"" >&2
